@@ -21,6 +21,7 @@ export let calendarDate = writable<Date>(new Date());
 export const calendarDays = writable<CalendarDay[]>([]);
 export const calendarEvents = writable<CalendarEventWithTag[]>([]);
 export const calendarTags = writable<CalendarTag[]>([]);
+export const monthWeeks: Map<number, CalendarDay[]> = new Map();
 
 const calendarDaysCache: Map<string, CalendarDay[]> = new Map();
 
@@ -34,34 +35,33 @@ calendarDate.subscribe((newDate) => {
   }
 
   calendarDays.set(daysArray);
+  
+  monthWeeks.clear();
+  for (let i = 1; i < 7; i++) {
+    monthWeeks.set(i, get(calendarDays).filter((d) => d.week === i));
+  }
 });
 
 //
 // HELPERS
 //
 
-function createDay(enabled: boolean, date: Date, index: number) {
-  return {
-    enabled,
-    number: String(date.getDate()),
-    date,
-    isodate: toIsoDate(date),
-    week: Math.floor(index / 7) + 1,
-  }
-};
-
 function calculateCalendarDays(newDate: Date): CalendarDay[] {
   const year = newDate.getFullYear();
   const month = newDate.getMonth();
-  const firstDayThisMonth = new Date(year, month, 1).getDay();
-  const offset = firstDayThisMonth === 0 ? 6 : firstDayThisMonth - 1;
-
+  const offset = (new Date(year, month, 1).getDay() + 6) % 7;
   const daysArray: CalendarDay[] = [];
 
   for (let i = 0; i < 42; i++) {
     const date = new Date(year, month, 1 - offset + i);
     const enabled = date.getMonth() === month;
-    daysArray.push(createDay(enabled, date, i));
+    daysArray.push({
+      enabled,
+      number: String(date.getDate()),
+      date,
+      isodate: toIsoDate(date),
+      week: Math.floor(i / 7) + 1,
+    });
   }
 
   return daysArray;

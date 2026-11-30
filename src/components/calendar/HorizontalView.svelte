@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { fly } from "svelte/transition";
+  import { fly, slide } from "svelte/transition";
   import { cubicInOut } from "svelte/easing";
 
   import type { CalendarEventWithTag } from "#lib/types.ts";
@@ -16,7 +16,6 @@
     isEventFormChanged: boolean;
     /** Used to return the event that was clicked. */
     onSelect: (event: CalendarEventWithTag) => void;
-    getEventRefs: (refs: (HTMLDivElement | null)[]) => void;
   }
 
   let {
@@ -24,7 +23,6 @@
     calendarEvents: rawEvents,
     isEventFormChanged,
     onSelect,
-    getEventRefs,
   }: Props = $props();
 
   const calendarEvents = $derived.by(() => {
@@ -62,7 +60,6 @@
 
   const hover = new HoverTitle<{ content: string }>();
   let hoursElementHeight = $state<number>(0);
-  let eventRefs = $state<(HTMLDivElement | null)[]>([]);
 
   const eventColors = {
     red: {
@@ -85,17 +82,13 @@
     }
   };
   const color = $derived(eventColors[$userPrefs.calendarPrefs.eventColor]);
-
-  $effect(() => {
-    if (eventRefs !== null) getEventRefs(eventRefs);
-  });
 </script>
 
 <div
   id="calendar-horizontal-view-main"
   class="flex column"
   style:--ch={$userPrefs.mainPrefs.hourFormat === "12" ? "1.5ch" : "0.75ch"}
-  style:--content-height={`${(calendarEvents.length * EVENT_HEIGHT + 8) + 8}px`}
+  style:--content-height={`${(((calendarEvents[calendarEvents.length - 1]?.row ?? 0) + 1) * (EVENT_HEIGHT + 8)) + 8}px`}
   style:--hours-bar-height={`${hoursElementHeight}px`}
   in:fly={{ x: -parentWidth / 2, duration: 400, easing: cubicInOut }}
 >
@@ -118,11 +111,10 @@
   </div>
 
   <div id="timeline" class="flex">
-    {#each calendarEvents as ce, i (ce.event.id)}
+    {#each calendarEvents as ce (ce.event.id)}
       {@const startSeconds = ce.event.start_time ?? 0}
       {@const duration = (ce.event.end_time ?? 0) - startSeconds}
       <div
-        bind:this={eventRefs[i]}
         role="button"
         tabindex="0"
         class="event-container"
@@ -140,6 +132,7 @@
             case 'Enter': alertBeforeProceeding(isEventFormChanged, () => onSelect({ event: ce.event, tags: ce.tags })); break;
           }
         }}
+        in:slide={{ axis: "x", duration: 500, easing: cubicInOut }}
       >
         <p
           onmouseenter={(e) => hover.enter(e, { content: ce.event.title })}

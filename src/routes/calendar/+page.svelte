@@ -5,7 +5,7 @@
   import { onNavigate } from "$app/navigation";
   import { SvelteSet } from "svelte/reactivity";
 
-  import { calendarDays, calendarDate, getCalendarEvents, calendarEvents, deleteCalendarEvent, getCalendarTags } from "#lib/calendar.ts";
+  import { calendarDays, calendarDate, getCalendarEvents, calendarEvents, deleteCalendarEvent, getCalendarTags, monthWeeks, calendarTags } from "#lib/calendar.ts";
   import { sendAlert } from "#lib/classes/alertStore.svelte.ts";
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
   import type { CalendarDay, CalendarEvent, CalendarEventWithTag, CalendarTag } from "#lib/types.ts";
@@ -41,6 +41,7 @@
   };
   type HoverTarget = { element: "filter" | "sort" | "order" | "add" | "tags" | "nav-back" | "nav-forward" | "event-list" | "calendar-now" | "calendar-selected" | string };
   type ViewType = "calendar" | "horizontal" | "vertical";
+  type CalendarScope = "full" | "weekly";
 
   const eventListControls = [
     {
@@ -106,6 +107,8 @@
     horizontal: HorizontalView,
     vertical: null,
   };
+  const DAY_HEIGHT = 26;
+  const WEEKDAYS_HEIGHT = 24;
 
   const isEventsListVisible = $derived(EVENT_LIST_WIDTH >= 200);
   let isEventFormVisible = $state<boolean>(false);
@@ -115,6 +118,8 @@
 
   const todayIsodate = toIsoDate(new Date());
   let selectedIsodate = $state<string | null>(null);
+  let currentWeek = $state<number>($calendarDays.find((d) => d.isodate === todayIsodate)?.week ?? 1);
+  let calendarScope = $state<CalendarScope>("full");
   let navDateValue = $state<Date | null>(null);
   let currentView = $state<ViewType>("calendar");
   let direction = $state(1);
@@ -131,40 +136,30 @@
     const source = $calendarEvents;
     let base = source;
 
+    if (calendarScope === "weekly") {
+      base = source.filter((d) => monthWeeks.get(currentWeek)?.some((day) => d.event.isodate === day.isodate));
+    }
+
     if (frozenIds && selectedFilterTagIds.size > 0) {
-      base = source.filter((e) => frozenIds!.has(e.event.id) && matches({ e, filter: "set" }));
+      base = base.filter((e) => frozenIds!.has(e.event.id) && matches({ e, filter: "set" }));
     } else if (frozenIds) {
-      base = source.filter((e) => frozenIds!.has(e.event.id));
+      base = base.filter((e) => frozenIds!.has(e.event.id));
     } else if (selectedFilterTagIds.size > 0) {
-      base = source.filter((e) => matches({ e, filter: "set" }));
+      base = base.filter((e) => matches({ e, filter: "set" }));
     }
 
     return sortEvents(base);
   });
-  const displayEventsTags = $derived.by(() => {
-    let tagMap: Map<number, CalendarTag> = new Map();
-    for (const content of displayEvents) {
-      for (const tag of content.tags) {
-        if (!tagMap.has(tag.id)) tagMap.set(tag.id, tag);
-      }
-    }
-    return [...tagMap.values()];
-  });
-  let filterTags = $derived(displayEventsTags.map((tag) => ({
+  const filterTags = $derived($calendarTags.map((tag) => ({
     tag,
     isChecked: selectedFilterTagIds.has(tag.id),
   })));
 
   let statusBar: HTMLParagraphElement | null = null;
-  let openEventFormButton = $state<HTMLButtonElement | null>(null);
   let tagsListToggleButton = $state<HTMLButtonElement | null>(null);
   let filtersToggleButton = $state<HTMLButtonElement | null>(null);
-  let sidebarCalendar = $state<HTMLDivElement | null>(null);
   let navButtonRefs = $state<HTMLButtonElement[]>([]);
   let eventListButtonRefs = $state<HTMLButtonElement[]>([]);
-  let eventButtons: Record<string, HTMLButtonElement | null> = $state({});
-  let eventButtonRefs = $derived(Object.values(eventButtons).filter((el): el is HTMLButtonElement => el !== null));
-  let horizontalEventRefs = $state<(HTMLDivElement | null)[]>([]);
 
   onMount(() => {
     calendarDate.set(new Date());
@@ -194,7 +189,6 @@
   });
 
   $effect(() => {
-    if (eventListButtonRefs[0]) openEventFormButton = eventListButtonRefs[0];
     if (eventListButtonRefs[1]) tagsListToggleButton = eventListButtonRefs[1];
     if (eventListButtonRefs[2]) filtersToggleButton = eventListButtonRefs[2];
   });
@@ -211,7 +205,7 @@
       const source = $calendarEvents;
       let base = source;
       base = selectedFilterTagIds.size > 0 ? source.filter((e) => matches({ e, filter: "set" })) : source;
-      frozenIds = new Set(untrack(() => base).filter((e) => matches({ e, filter: "regex", regex })).map((e) => e.event.id));
+      base = calendarScope === "weekly" ? base.filter((d) => monthWeeks.get(currentWeek)?.some((day) => d.event.isodate === day.isodate)) : base;
 
       if (!base.some((e) => matches({ e, filter: "regex", regex }))) {
         sendAlert({
@@ -219,7 +213,10 @@
           isTimer: true,
           buttons: false,
         });
+        return;
       }
+
+      frozenIds = new Set(untrack(() => base).filter((e) => matches({ e, filter: "regex", regex })).map((e) => e.event.id));
     });
   });
 
@@ -240,14 +237,9 @@
    * @param cmp The date to go to.
    */
   const calculateDelta = (target: string, cmp: string): 1 | -1 => target <= cmp ? 1 : -1;
-  const alertUnsavedChanges = (onConfirm: () => void) => {
-    sendAlert({
-      message: (i18n.t["alert.unsaved-changes"] as string[])[0],
-      isTimer: false,
-      buttons: true,
-      onConfirm: () => onConfirm(),
-      additionalText: [i18n.t["alert.navigate-without-saving"] as string],
-    });
+  const navigate = (delta: number) => {
+    const go = () => { goToDate(delta); isEventFormChanged = false; };
+    return alertBeforeProceeding(isEventFormChanged, () => isEventFormChanged ? go() : goToDate(delta));
   };
 
   /***********************************************************************************************************************************/
@@ -261,8 +253,6 @@
     if (newDate.getTime() !== $calendarDate.getTime()) calendarDate.set(newDate);
     navDateValue = null;
     getCalendarEvents();
-    stopEdit();
-    selectedFilterTagIds.clear();
   };
 
   const editEvent = (event: CalendarEventWithTag) => {
@@ -292,7 +282,7 @@
 
   const handleEventDelete = async (event: CalendarEvent) => {
     await deleteCalendarEvent(event);
-    stopEdit();
+    if (editedEvent?.event.id === event.id) stopEdit();
   };
 
   const toggleFilterTag = (tagId: number) => {
@@ -301,26 +291,39 @@
   };
 
   const toggleEventFormVisibility = () => {
-    isEventFormChanged
-      ? alertUnsavedChanges(() => { isEventFormVisible = isEventFormChanged = false; editedEvent = selectedIsodate = null;})
-      : (isEventFormVisible = !isEventFormVisible, editedEvent = selectedIsodate = null);
+    alertBeforeProceeding(
+      isEventFormChanged,
+      () => { isEventFormChanged
+        ? (isEventFormVisible = isEventFormChanged = false, editedEvent = selectedIsodate = null)
+        : (isEventFormVisible = !isEventFormVisible, editedEvent = selectedIsodate = null)
+      }
+    );
   };
 
-  const handleDateChange = (delta: number) => {
-    isEventFormChanged
-      ? alertUnsavedChanges(() => { goToDate(delta); isEventFormChanged = false; })
-      : goToDate(delta);
+  const handleDateChange = async (delta: number, override?: boolean) => {
+    const newWeek = currentWeek + delta;
+
+    if (override || calendarScope === "full") {
+      if (!(await navigate(delta))) return;
+      currentWeek = 1;
+    } else if (calendarScope === "weekly") {
+      if (newWeek < 1 || newWeek > 6) {
+        if (!(await navigate(delta))) return;
+        currentWeek = delta === -1 ? 6 : 1;
+      } else {
+        alertBeforeProceeding(isEventFormChanged, () => (currentWeek = newWeek, isEventFormChanged = false));
+      }
+    }
   };
 
   const handleCalendarSelect = (day: CalendarDay) => {
-    if (isEventFormChanged) {
-      alertUnsavedChanges(() => { editedEvent = null; isEventFormChanged = false; selectedIsodate = day.isodate; });
-      return;
-    }
-
-    editedEvent = null;
-    selectedIsodate = day.isodate;
-    isEventFormVisible = true;
+    alertBeforeProceeding(
+      isEventFormChanged,
+      () => { isEventFormChanged
+        ? (editedEvent = null, isEventFormChanged = false, selectedIsodate = day.isodate, currentWeek = day.week)
+        : (editedEvent = null, selectedIsodate = day.isodate, isEventFormVisible = true, currentWeek = day.week)
+      }
+    );
   };
 
   const handleCalendarDayHover = (e: MouseEvent, day: CalendarDay) => {
@@ -350,8 +353,6 @@
         isDraggable: true
       }}
       transition={{ type: "fade", duration: 200, easing: "cubic-in-out" }}
-      onOutsideClick={() => isEventFormChanged ? {} : stopEdit()}
-      ignorableEls={[...navButtonRefs, openEventFormButton, sidebarCalendar, ...eventButtonRefs, ...horizontalEventRefs]}
       outline={{ width: 1, color: "var(--outline-color2)"}}
       focus={true}
       isMenuBarOffset={false}
@@ -426,8 +427,8 @@
         case "order": return i18n.t["sorted-by.order"] + ((i18n.t["sorted-by.order.options"] as string[])[sortData.ascending ? 0 : 1] as string);
         case "sort": return i18n.t["sorted-by.title"] as string + i18n.t[`${sortData.type === "date" ? "date" : "title"}-input.description`] as string;
         case "tags": return i18n.t["calendar.tags-list-header"] as string;
-        case "nav-back": return (i18n.t["month-transition-buttons"] as string[])[0];
-        case "nav-forward": return (i18n.t["month-transition-buttons"] as string[])[1];
+        case "nav-back": return (i18n.t[`${calendarScope === "weekly" ? "week" : "month"}-transition-buttons`] as string[])[0];
+        case "nav-forward": return (i18n.t[`${calendarScope === "weekly" ? "week" : "month"}-transition-buttons`] as string[])[1];
         case "event-list": return `${EVENT_LIST_WIDTH}px`;
         case "calendar-selected": return (i18n.t["calendar.selected-day"] as string[])[editedEvent ? 0 : 1] as string;
         case "calendar-now": return i18n.t["calendar.current-day"] as string;
@@ -458,12 +459,26 @@
     <DateSelect
       onDateSelect={(date) => {
         navDateValue = date;
-        handleDateChange(1); // Passing down 1 as a dummy argument. Real value is calculated on-site!
+        handleDateChange(1, true); // Passing down 1 as a dummy argument. Real value is calculated on-site!
       }}
+    />
+    <ItemSelect
+      data={["full", "weekly"]}
+      titleTranslationKey="calendar.scopes.title"
+      onItemSelect={(item) => {
+        calendarScope = item as CalendarScope;
+        if (item === "weekly") {
+          const d = $calendarDays.find((d) => d.isodate === selectedIsodate);
+          if (!d) return;
+          currentWeek = d.week;
+        }
+      }}
+      overrideDataValues={i18n.t["calendar.scopes"] as string[]}
     />
     {#if currentView === "horizontal"}
       <ItemSelect
         data={["red", "dark", "light"]}
+        titleTranslationKey="calendar.event-colors.title"
         onItemSelect={(item) => updateUserPrefs("calendarPrefs", "eventColor", item as "red" | "dark" | "light")}
         overrideDefaultStartValue={$userPrefs.calendarPrefs.eventColor}
         overrideDataValues={i18n.t["calendar.event-colors"] as string[]}
@@ -513,13 +528,20 @@
           </div>
         </div>
 
-        <div id="calendar-grid" class="flex column">
+        <div
+          id="calendar-grid"
+          class="flex column"
+          class:is-weekly={calendarScope === "weekly"}
+          style:--weekly-top={`${WEEKDAYS_HEIGHT - 1 + (currentWeek - 1) * DAY_HEIGHT + (currentWeek - 1) * 3}px`}
+          style:--day-height={`${DAY_HEIGHT}px`}
+          style:--weekdays-height={`${WEEKDAYS_HEIGHT}px`}
+        >
           <div id="calendar-weekdays">
             {#each (i18n.t["calendar.weekdays"] as string[]) as day}
               <p>{day}</p>
             {/each}
           </div>
-          <div bind:this={sidebarCalendar} id="calendar-grid-wrapper">
+          <div id="calendar-grid-wrapper">
             {#key toYearMonth($calendarDate)}
               <div id="calendar-days-grid" in:fade={{ duration: 500, easing: cubicInOut }}>
                 {#each $calendarDays as day (day.isodate)}
@@ -581,9 +603,7 @@
               </div>
               <div class="event-controls flex row">
                 {#each eventControls as button, i (i)}
-                  {@const key = `${event.id}-${i}`}
                   <button
-                    bind:this={eventButtons[key]}
                     aria-label={button.ariaLabel}
                     class="button-primary transparent highlight default-corners lower-padding"
                     onclick={() => button.onClick(event, tags)}
@@ -617,7 +637,6 @@
             parentWidth={CALENDAR_CONTENT_WIDTH}
             todayIsodate={todayIsodate}
             onSelect={(event) => { editEvent(event); }}
-            getEventRefs={(refs) => { horizontalEventRefs = refs; }}
             isEventFormChanged={isEventFormChanged}
           />
         {:else}
@@ -690,15 +709,29 @@
     }
 
     #calendar-grid {
+      position: relative;
       align-items: unset;
       width: 100%;
       padding: 0 0.25rem 0.25rem;
       border-bottom: 1px solid var(--outline-color2);
 
+      &.is-weekly::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        z-index: 0;
+        width: calc(100% - 0.375rem);
+        height: calc((100% - var(--weekdays-height)) / 6 - 1px);
+        outline: 1px solid var(--color-highlight5);
+        transform: translate3d(-1px, var(--weekly-top), 0);
+        transition: transform 100ms ease-in-out;
+      }
+
       #calendar-weekdays {
         display: grid;
         grid-template-columns: repeat(7, 1fr);
-        gap: 1px;
+        height: var(--weekdays-height);
+        gap: 3px;
 
         p {
           margin: 0;
@@ -715,9 +748,11 @@
       #calendar-days-grid {
         display: grid;
         grid-template-columns: repeat(7, 1fr);
-        gap: 1px;
+        gap: 3px;
 
         .calendar-day {
+          z-index: 1;
+          height: var(--day-height);
           padding: 0;
           border-radius: 0;
           border: 1px solid var(--outline-color1);

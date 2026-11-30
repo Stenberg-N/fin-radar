@@ -90,18 +90,34 @@ export const formatMonthYear = (d: Date) => `${(i18n.t["calendar.monthnames"] as
 /**
  * Used to warn the user about unsaved changes before proceeding.
  * 
+ * Returns a promise that can be awaited. Use e.g. in situations where the alert must be handled before moving forward.
+ * 
  * @param condition A boolean variable that determines if an alert is to be sent about unsaved changes.
  * @param action A callback to run when the condition is false or the confirm button is hit on the alert.
  * @param msgs Used to override the default messages for the alert. Pass down a single string or an array of two strings. The first string will be shown first and the second string, if provided, will be on its own line on the next row.
  */
-export const alertBeforeProceeding = (condition: boolean, action: () => void, msgs: string[] | string = [(i18n.t["alert.unsaved-changes"] as string[])[0], i18n.t["alert.navigate-without-saving"] as string]) => {
-  condition
-    ? sendAlert({
+export const alertBeforeProceeding = (
+  condition: boolean,
+  action: () => void,
+  msgs: string[] | string = [
+    (i18n.t["alert.unsaved-changes"] as string[])[0],
+    i18n.t["alert.navigate-without-saving"] as string
+  ]
+): Promise<boolean> => {
+  return new Promise((resolve) => {
+    if (!condition) {
+      action();
+      resolve(true);
+      return;
+    }
+
+    sendAlert({
       message: Array.isArray(msgs) ? msgs[0] : msgs,
       isTimer: false,
       buttons: true,
-      onConfirm: action,
+      onConfirm: () => { action(); resolve(true); },
+      onCancel: () => { resolve(false); },
       additionalText: Array.isArray(msgs) ? [msgs[1]] : undefined,
-    })
-    : action();
+    });
+  });
 };

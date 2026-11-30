@@ -38,6 +38,7 @@ export const fi: Translation = {
   "income.header": "Tulot",
   "search.placeholder": "Hae...",
   "month-transition-buttons": ["Edellinen kuukausi", "Seuraava kuukausi"],
+  "week-transition-buttons": ["Edellinen viikko", "Seuraava viikko"],
   "sorted-by.title": "Lajiteltu: ",
   "sorted-by.order": "Järjestys: ",
   "sorted-by.order.options": ["Nouseva", "Laskeva"],
@@ -266,7 +267,10 @@ export const fi: Translation = {
   "calendar.views": ["Kalenteri", "Vaaka", "Pysty"],
   "calendar.current-day": "Tänään",
   "calendar.selected-day": ["Tapahtuman päivämäärä", "Uuden tapahtuman päivämäärä"],
+  "calendar.event-colors.title": "Tapahtumien väri",
   "calendar.event-colors": ["Punainen", "Tumma", "Vaalea"],
+  "calendar.scopes.title": "Näkyvyys",
+  "calendar.scopes": ["Koko kuukausi", "Per viikko"],
 
   // TRANSACTIONS TABLE
   "transactions-table.thead.headers": ["ID", "Päivämäärä", "Kategoria", "Summa", "Kuvaus", "Tyyppi"],

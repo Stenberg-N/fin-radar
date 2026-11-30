@@ -201,7 +201,7 @@
     {#if selectedItemIcon}
       <span class="span-icon img-small" style="mask-image: url({selectedItemIcon});"></span>
     {/if}
-    <span style="font-size: clamp(0.75rem, 1.1cqw, 14px);">{label}</span>
+    <span>{label}</span>
     <span class="span-icon img-extra-small" style="mask-image: url('/arrow.svg'); transform: rotate({areOptionsVisible ? '' : '-90'}deg); transition: 0.1s ease-in-out;"></span>
   </button>
 </div>

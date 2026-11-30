@@ -38,6 +38,7 @@ export const en: Translation = {
   "income.header": "Income",
   "search.placeholder": "Search...",
   "month-transition-buttons": ["Last month", "Next month"],
+  "week-transition-buttons": ["Last week", "Next week"],
   "sorted-by.title": "Sorted by: ",
   "sorted-by.order": "Order: ",
   "sorted-by.order.options": ["Ascending", "Descending"],
@@ -267,7 +268,10 @@ export const en: Translation = {
   "calendar.views": ["Calendar", "Horizontal", "Vertical"],
   "calendar.current-day": "Today",
   "calendar.selected-day": ["Edited event's date", "New event's date"],
+  "calendar.event-colors.title": "Event colors",
   "calendar.event-colors": ["Red", "Dark", "Light"],
+  "calendar.scopes.title": "Scopes",
+  "calendar.scopes": ["Full", "Weekly"],
 
   // TRANSACTIONS TABLE
   "transactions-table.thead.headers": ["ID", "Date", "Category", "Amount", "Description", "Type"],
