@@ -36,6 +36,13 @@ export const handleHorizontalScroll = (node: HTMLElement, options?: { scrollMult
   const scrollMultiplier = options?.scrollMultiplier ?? 1;  
 
   const handleScroll = (e: WheelEvent) => {
+    if (e.ctrlKey) {
+      if (node.scrollHeight <= node.clientHeight) return;
+      e.preventDefault();
+      node.scrollTop += e.deltaY * scrollMultiplier;
+      return;
+    }
+
     if (node.scrollWidth <= node.clientWidth) return;
 
     let el = e.target as HTMLElement | null;

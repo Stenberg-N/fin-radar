@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
   import { cubicInOut } from "svelte/easing";
-  import { fade, fly } from "svelte/transition";
+  import { fade, fly, slide } from "svelte/transition";
   import { onNavigate } from "$app/navigation";
   import { SvelteSet } from "svelte/reactivity";
 
@@ -24,6 +24,7 @@
   import CalendarGrid from "../../components/calendar/CalendarGrid.svelte";
   import DateSelect from "../../components/elements/DateSelect.svelte";
   import ItemSelect from "../../components/elements/ItemSelect.svelte";
+  import VerticalView from "../../components/calendar/VerticalView.svelte";
 
   type MatchOptions = {
     e: CalendarEventWithTag;
@@ -99,13 +100,35 @@
     },
   ];
 
+  const eventColors = {
+    red: {
+      bg: "var(--color-highlight1-transparent)",
+      outline: "var(--color-highlight1-dimmed)",
+      hovered: "var(--color-highlight1-transparent-dimmed)",
+      text: "var(--color-white-primary1)",
+    },
+    dark: {
+      bg: "var(--color-secondary3)",
+      outline: "var(--outline-color3)",
+      hovered: "var(--color-secondary4)",
+      text: "var(--color-white-primary1)",
+    },
+    light: {
+      bg: "var(--color-white-primary1)",
+      outline: "",
+      hovered: "var(--hover-color-transparent-white)",
+      text: "black",
+    }
+  };
+  const color = $derived(eventColors[$userPrefs.calendarPrefs.eventColor]);
+
   const NAVBAR_WIDTH = $derived($userPrefs.mainPrefs.gutterAt);
   const EVENT_LIST_WIDTH = $derived($userPrefs.calendarPrefs.gutterAt);
   let CALENDAR_CONTENT_WIDTH = $state<number>(0);
   const VIEWS = {
     calendar: CalendarGrid,
     horizontal: HorizontalView,
-    vertical: null,
+    vertical: VerticalView,
   };
   const DAY_HEIGHT = 26;
   const WEEKDAYS_HEIGHT = 24;
@@ -150,6 +173,7 @@
 
     return sortEvents(base);
   });
+  const invisibleEvents = $derived($calendarEvents.filter((e) => e.event.start_time === null || e.event.end_time === null));
   const filterTags = $derived($calendarTags.map((tag) => ({
     tag,
     isChecked: selectedFilterTagIds.has(tag.id),
@@ -453,7 +477,7 @@
       titleTranslationKey="calendar.views.title"
       data={["calendar", "horizontal", "vertical"]}
       overrideDataValues={i18n.t["calendar.views"] as string[]}
-      icons={["/calendar.svg", "/horizontal-lines.svg", null]}
+      icons={["/calendar.svg", "/horizontal-lines.svg", "/vertical-lines.svg"]}
       onItemSelect={(item) => { handleChangeView(item.toLowerCase() as ViewType); }}
     />
     <DateSelect
@@ -475,7 +499,7 @@
       }}
       overrideDataValues={i18n.t["calendar.scopes"] as string[]}
     />
-    {#if currentView === "horizontal"}
+    {#if currentView !== "calendar"}
       <ItemSelect
         data={["red", "dark", "light"]}
         titleTranslationKey="calendar.event-colors.title"
@@ -483,6 +507,17 @@
         overrideDefaultStartValue={$userPrefs.calendarPrefs.eventColor}
         overrideDataValues={i18n.t["calendar.event-colors"] as string[]}
       />
+
+      <button
+        aria-label="Toggle invisible events list"
+        class="button-primary transparent highlight outline default-corners"
+        disabled={invisibleEvents.length <= 0}
+        onclick={() => updateUserPrefs("calendarPrefs", "isInvisibleEventsList", !$userPrefs.calendarPrefs.isInvisibleEventsList)}
+        onmouseenter={(e) => hover.enter(e, { element: i18n.t["calendar.hidden-events.toggle"] as string })}
+        onmouseleave={(e) => hover.leave(e)}
+      >
+        <span class="span-icon img-small" style="mask-image: url('/eye-{$userPrefs.calendarPrefs.isInvisibleEventsList ? "hidden" : "visible"}.svg');"></span>
+      </button>
     {/if}
   </div>
 
@@ -625,7 +660,17 @@
       oncontextmenu={(e) => { e.preventDefault(); resetGutter("calendarPrefs"); }}
     ></div>
 
-    <div id="calendar-main-content" bind:clientWidth={CALENDAR_CONTENT_WIDTH} class="flex column" use:handleHorizontalScroll={{ scrollMultiplier: 0.4 }}>
+    <div
+      id="calendar-main-content"
+      class="flex column"
+      bind:clientWidth={CALENDAR_CONTENT_WIDTH}
+      style:--overflow={currentView === "calendar" ? "auto" : "hidden"}
+      style:--bg={color.bg}
+      style:--outline={color.outline}
+      style:--hovered={color.hovered}
+      style:--text={color.text}
+      use:handleHorizontalScroll={{ scrollMultiplier: 0.4 }}
+    >
       {#if currentView}
         {@const View = VIEWS[currentView]}
         {#if View}
@@ -638,7 +683,45 @@
             todayIsodate={todayIsodate}
             onSelect={(event) => { editEvent(event); }}
             isEventFormChanged={isEventFormChanged}
+            color={color}
           />
+
+          {#if currentView !== "calendar" && $userPrefs.calendarPrefs.isInvisibleEventsList && invisibleEvents.length > 0}
+            <div
+              id="invisible-events"
+              class="flex column"
+              use:handleHorizontalScroll={{ scrollMultiplier: 0.4 }}
+              transition:slide={{ axis: "y", duration: 300, easing: cubicInOut }}
+            >
+              <div id="topbar" class="flex row">
+                <p>{i18n.t["visible.false"]}</p>
+                <span role="contentinfo" class="span-icon img-small-medium" style="mask-image: url('/info.svg');"
+                  onmouseenter={(e) => hover.enter(e, { element: i18n.t["calendar.hidden-events.info"] as string })}
+                  onmouseleave={(e) => hover.leave(e)}
+                ></span>
+              </div>
+              {#each invisibleEvents as ce (ce.event.id)}
+                <div
+                  role="button"
+                  tabindex="0"
+                  class="item"
+                  onclick={() => alertBeforeProceeding(isEventFormChanged, () => editEvent({ event: ce.event, tags: ce.tags }))}
+                  onkeydown={(e) => {
+                    switch (e.key) {
+                      case 'Enter': alertBeforeProceeding(isEventFormChanged, () => editEvent({ event: ce.event, tags: ce.tags })); break;
+                    }
+                  }}
+                >
+                  <p
+                    onmouseenter={(e) => hover.enter(e, { element: ce.event.title })}
+                    onmouseleave={(e) => hover.leave(e)}
+                  >
+                    {ce.event.title}
+                  </p>
+                </div>
+              {/each}
+            </div>
+          {/if}
         {:else}
           <p>Work in progress / Kehityksen alla</p>
         {/if}
@@ -662,6 +745,54 @@
       padding: 0.25rem 0.5rem;
       background-color: var(--color-secondary2);
     }
+
+    #invisible-events {
+      width: 100%;
+      flex-shrink: 0;
+      align-items: flex-start;
+      justify-content: flex-start;
+      max-height: 183px;
+      gap: 0.25rem;
+      padding: 0.5rem;
+      background-color: var(--color-secondary1);
+      border-top: 1px solid var(--outline-color2);
+      overflow: auto;
+
+      > #topbar {
+        gap: 1rem;
+        margin-bottom: 0.5rem;
+      
+        p {
+          font-weight: bold;
+          user-select: none;
+        }
+      }
+
+      p {
+        margin: 0;
+        font-size: 0.75rem;
+      }
+
+      .item {
+        max-width: 320px;
+        padding: 0.5rem 1rem;
+        border-radius: 0.25rem;
+        background-color: var(--bg);
+        border: 1px solid var(--outline);
+        color: var(--text);
+
+        &:hover {
+          cursor: pointer;
+          background-color: var(--hovered);
+        }
+
+        p {
+          white-space: pre;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+    }
   }
 
   #calendar-content {
@@ -681,8 +812,7 @@
   #calendar-main-content {
     flex: 1 1 auto;
     border-left: 1px solid var(--outline-color2);
-    overflow-x: auto;
-    overflow-y: auto;
+    overflow: var(--overflow);
   }
 
   #calendar-toolbar {

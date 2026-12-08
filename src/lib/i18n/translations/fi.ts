@@ -43,6 +43,7 @@ export const fi: Translation = {
   "sorted-by.order": "Järjestys: ",
   "sorted-by.order.options": ["Nouseva", "Laskeva"],
   "filter-list-header": "Suodattimet",
+  "visible.false": "Ei näkyvissä",
 
   // SETTINGS BANNER
   "settings-banner.title": "Valikko",
@@ -271,6 +272,8 @@ export const fi: Translation = {
   "calendar.event-colors": ["Punainen", "Tumma", "Vaalea"],
   "calendar.scopes.title": "Näkyvyys",
   "calendar.scopes": ["Koko kuukausi", "Per viikko"],
+  "calendar.hidden-events.toggle": "Näytä/piilota ei-näkyvät tapahtumat",
+  "calendar.hidden-events.info": "Lista tapahtumia jotka eivät näy aikajanalla. Näillä tapahtumilla ei ole asetettu aloitus- ja lopetusaikoja.",
 
   // TRANSACTIONS TABLE
   "transactions-table.thead.headers": ["ID", "Päivämäärä", "Kategoria", "Summa", "Kuvaus", "Tyyppi"],

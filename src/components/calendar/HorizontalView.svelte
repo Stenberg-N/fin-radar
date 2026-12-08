@@ -6,6 +6,7 @@
   import { userPrefs } from "#lib/utils/prefsStore.ts";
   import { HoverTitle } from "#lib/classes/hoverTitle.svelte.ts";
   import { alertBeforeProceeding } from "#lib/utils/helpers.svelte.ts";
+  import { handleHorizontalScroll } from "#lib/utils/actions.svelte.ts";
 
   import ModalWrapper from "../ModalWrapper.svelte";
 
@@ -14,6 +15,12 @@
     parentWidth: number;
     calendarEvents: CalendarEventWithTag[];
     isEventFormChanged: boolean;
+    color: {
+      bg: string;
+      outline: string;
+      hovered: string;
+      text: string;
+    };
     /** Used to return the event that was clicked. */
     onSelect: (event: CalendarEventWithTag) => void;
   }
@@ -22,6 +29,7 @@
     parentWidth,
     calendarEvents: rawEvents,
     isEventFormChanged,
+    color,
     onSelect,
   }: Props = $props();
 
@@ -60,28 +68,6 @@
 
   const hover = new HoverTitle<{ content: string }>();
   let hoursElementHeight = $state<number>(0);
-
-  const eventColors = {
-    red: {
-      bg: "var(--color-highlight1-transparent)",
-      outline: "var(--color-highlight1-dimmed)",
-      hovered: "var(--color-highlight1-transparent-dimmed)",
-      text: "var(--color-white-primary1)",
-    },
-    dark: {
-      bg: "var(--color-secondary3)",
-      outline: "var(--outline-color3)",
-      hovered: "var(--color-secondary4)",
-      text: "var(--color-white-primary1)",
-    },
-    light: {
-      bg: "var(--color-white-primary1)",
-      outline: "",
-      hovered: "var(--hover-color-transparent-white)",
-      text: "black",
-    }
-  };
-  const color = $derived(eventColors[$userPrefs.calendarPrefs.eventColor]);
 </script>
 
 <div
@@ -104,63 +90,80 @@
     </ModalWrapper>
   {/if}
 
-  <div bind:clientHeight={hoursElementHeight} id="hours-container" class="flex">
-    {#each HOURS as hour, i (i)}
-      <p>{hour}</p>
-    {/each}
-  </div>
+  <div id="scroll-area" class="flex column" use:handleHorizontalScroll={{ scrollMultiplier: 0.4 }}>
+    <div bind:clientHeight={hoursElementHeight} id="hours-container" class="flex">
+      {#each HOURS as hour, i (i)}
+        <p>{hour}</p>
+      {/each}
+    </div>
 
-  <div id="timeline" class="flex">
-    {#each calendarEvents as ce (ce.event.id)}
-      {@const startSeconds = ce.event.start_time ?? 0}
-      {@const duration = (ce.event.end_time ?? 0) - startSeconds}
-      <div
-        role="button"
-        tabindex="0"
-        class="event-container"
-        style:--top={`${ce.row * EVENT_HEIGHT + 8 + ce.row * 8}px`}
-        style:--start={startSeconds / SECONDS_IN_HOUR}
-        style:--duration={duration / SECONDS_IN_HOUR}
-        style:--event-height={`${EVENT_HEIGHT}px`}
-        style:--bg={color.bg}
-        style:--outline={color.outline}
-        style:--hovered={color.hovered}
-        style:--text={color.text}
-        onclick={() => alertBeforeProceeding(isEventFormChanged, () => onSelect({ event: ce.event, tags: ce.tags }))}
-        onkeydown={(e) => {
-          switch (e.key) {
-            case 'Enter': alertBeforeProceeding(isEventFormChanged, () => onSelect({ event: ce.event, tags: ce.tags })); break;
-          }
-        }}
-        in:slide={{ axis: "x", duration: 500, easing: cubicInOut }}
-      >
-        <p
-          onmouseenter={(e) => hover.enter(e, { content: ce.event.title })}
-          onmouseleave={(e) => hover.leave(e)}
-        >{ce.event.title}</p>
-      </div>
-    {/each}
+    <div id="timeline" class="flex">
+      {#each calendarEvents as ce (ce.event.id)}
+        {@const startSeconds = ce.event.start_time ?? 0}
+        {@const duration = (ce.event.end_time ?? 0) - startSeconds}
+
+        <div
+          role="button"
+          tabindex="0"
+          class="event-container"
+          style:--top={`${ce.row * EVENT_HEIGHT + 8 + ce.row * 8}px`}
+          style:--start={startSeconds / SECONDS_IN_HOUR}
+          style:--duration={duration / SECONDS_IN_HOUR}
+          style:--event-height={`${EVENT_HEIGHT}px`}
+          style:--bg={color.bg}
+          style:--outline={color.outline}
+          style:--hovered={color.hovered}
+          style:--text={color.text}
+          onclick={() => alertBeforeProceeding(isEventFormChanged, () => onSelect({ event: ce.event, tags: ce.tags }))}
+          onkeydown={(e) => {
+            switch (e.key) {
+              case 'Enter': alertBeforeProceeding(isEventFormChanged, () => onSelect({ event: ce.event, tags: ce.tags })); break;
+            }
+          }}
+          in:slide={{ axis: "x", duration: 500, easing: cubicInOut }}
+        >
+          {#each [ce.event.title, ce.event.isodate] as item (item)}
+            <p
+              onmouseenter={(e) => hover.enter(e, { content: item })}
+              onmouseleave={(e) => hover.leave(e)}
+            >
+              {item}
+            </p>
+          {/each}
+        </div>
+      {/each}
+    </div>
   </div>
 </div>
 
 <style>
   #calendar-horizontal-view-main {
     --hour-width: 8rem;
-    position: relative;
-    align-items: flex-start;
-    justify-content: flex-start;
     width: 100%;
     height: 100%;
+    align-items: stretch;
 
-    &::before {
-      content: "";
-      position: absolute;
-      z-index: 0;
-      width: calc(23 * var(--hour-width) + 4rem);
-      height: max(100%, calc(var(--hours-bar-height) + var(--content-height)));
-      background: linear-gradient(90deg, var(--outline-color1) 2px, transparent 1px);
-      background-size: var(--hour-width) 100%;
-      background-position: calc(2rem + var(--ch)) 100%;
+    #scroll-area {
+      position: relative;
+      flex: 1 1 0;
+      align-items: flex-start;
+      justify-content: flex-start;
+      overflow: auto;
+
+      &::-webkit-scrollbar, &::-webkit-scrollbar-corner {
+        background-color: var(--color-secondary1);
+      }
+
+      &::before {
+        content: "";
+        position: absolute;
+        z-index: 0;
+        width: calc(23 * var(--hour-width) + 4rem);
+        height: max(100%, calc(var(--hours-bar-height) + var(--content-height)));
+        background: linear-gradient(90deg, var(--outline-color1) 2px, transparent 1px);
+        background-size: var(--hour-width) 100%;
+        background-position: calc(2rem + var(--ch)) 100%;
+      }
     }
 
     #hover-title-content {
@@ -190,8 +193,6 @@
       flex-shrink: 0;
       height: var(--content-height);
       width: calc(24 * var(--hour-width) + 4rem);
-      margin-bottom: 0.5rem;
-      overflow: hidden;
     }
 
     .event-container {

@@ -31,6 +31,7 @@ type SettingsOverlayPrefs = {
 type CalendarPrefs = {
   gutterAt: number;
   eventColor: "red" | "dark" | "light";
+  isInvisibleEventsList: boolean;
 };
 
 type NotePrefs = {
@@ -69,6 +70,7 @@ const DEFAULT_PREFS: UserPrefsStore = {
   calendarPrefs: {
     gutterAt: 300,
     eventColor: "red",
+    isInvisibleEventsList: true,
   },
   notePrefs: {
     noteColumns: 4,

@@ -43,6 +43,7 @@ export const en: Translation = {
   "sorted-by.order": "Order: ",
   "sorted-by.order.options": ["Ascending", "Descending"],
   "filter-list-header": "Filters",
+  "visible.false": "Not visible",
 
   // SETTINGS BANNER
   "settings-banner.title": "Menu",
@@ -272,6 +273,8 @@ export const en: Translation = {
   "calendar.event-colors": ["Red", "Dark", "Light"],
   "calendar.scopes.title": "Scopes",
   "calendar.scopes": ["Full", "Weekly"],
+  "calendar.hidden-events.toggle": "Toggle hidden events",
+  "calendar.hidden-events.info": "A list of events that are not visible on the timeline. These events do not have a timeframe set.",
 
   // TRANSACTIONS TABLE
   "transactions-table.thead.headers": ["ID", "Date", "Category", "Amount", "Description", "Type"],
