@@ -102,7 +102,7 @@
       <span class="span-icon img-small" style="mask-image: url('/close-x.svg');"></span>
     </button>
     <div class="flex column">
-      <p>{`${(i18n.t["calendar.current-day.name"] as string[])[today.getDay()]}, ${today.getDate()}. ${(i18n.t["calendar.monthnames"] as string[])[today.getMonth()]}${i18n.lang === 'fi' ? "ta" : ""}`}</p>
+      <p>{`${(i18n.t["calendar.weekdays.full-names"] as string[])[(today.getDay() + 6) % 7]}, ${today.getDate()}. ${(i18n.t["calendar.monthnames"] as string[])[today.getMonth()]}${i18n.lang === 'fi' ? "ta" : ""}`}</p>
       <p style="font-weight: bold;">{formatMonthYear($calendarDate)}</p>
     </div>
     {#if isMonthChangeEnabled}

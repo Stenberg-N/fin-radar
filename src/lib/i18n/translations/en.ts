@@ -253,7 +253,7 @@ export const en: Translation = {
   // CALENDAR
   "calendar.weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
   "calendar.monthnames": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-  "calendar.current-day.name": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  "calendar.weekdays.full-names": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
   "calendar.add-event.header": "Add event",
   "calendar.edit-event.header": "Edit event",
   "calendar.start-time.description": "Start",

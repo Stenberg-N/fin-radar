@@ -8,7 +8,7 @@
   import { calendarDays, calendarDate, getCalendarEvents, calendarEvents, deleteCalendarEvent, getCalendarTags, monthWeeks, calendarTags } from "#lib/calendar.ts";
   import { sendAlert } from "#lib/classes/alertStore.svelte.ts";
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
-  import type { CalendarDay, CalendarEvent, CalendarEventWithTag, CalendarTag } from "#lib/types.ts";
+  import type { CalendarDay, CalendarEvent, CalendarEventWithTag, CalendarTag, CalendarScope } from "#lib/types.ts";
   import { moveGutter, handleHorizontalScroll } from "#lib/utils/actions.svelte.ts";
   import { Gutter } from "#lib/classes/gutter.svelte.ts";
   import { HoverTitle } from "#lib/classes/hoverTitle.svelte.ts";
@@ -42,7 +42,6 @@
   };
   type HoverTarget = { element: "filter" | "sort" | "order" | "add" | "tags" | "nav-back" | "nav-forward" | "event-list" | "calendar-now" | "calendar-selected" | string };
   type ViewType = "calendar" | "horizontal" | "vertical";
-  type CalendarScope = "full" | "weekly";
 
   const eventListControls = [
     {
@@ -684,6 +683,7 @@
             onSelect={(event) => { editEvent(event); }}
             isEventFormChanged={isEventFormChanged}
             color={color}
+            calendarScope={calendarScope}
           />
 
           {#if currentView !== "calendar" && $userPrefs.calendarPrefs.isInvisibleEventsList && invisibleEvents.length > 0}

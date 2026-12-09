@@ -50,21 +50,18 @@ function calculateCalendarDays(newDate: Date): CalendarDay[] {
   const year = newDate.getFullYear();
   const month = newDate.getMonth();
   const offset = (new Date(year, month, 1).getDay() + 6) % 7;
-  const daysArray: CalendarDay[] = [];
 
-  for (let i = 0; i < 42; i++) {
+  return Array.from({ length: 42 }, (_, i) => {
     const date = new Date(year, month, 1 - offset + i);
-    const enabled = date.getMonth() === month;
-    daysArray.push({
-      enabled,
+
+    return {
+      enabled: date.getFullYear() === year && date.getMonth() === month,
       number: String(date.getDate()),
       date,
       isodate: toIsoDate(date),
       week: Math.floor(i / 7) + 1,
-    });
-  }
-
-  return daysArray;
+    };
+  });
 };
 
 const validateForm = (form: CalendarEventForm) => {

@@ -252,7 +252,7 @@ export const fi: Translation = {
   // CALENDAR
   "calendar.weekdays": ["Ma", "Ti", "Ke", "To", "Pe", "La", "Su"],
   "calendar.monthnames": ["Tammikuu", "Helmikuu", "Maaliskuu", "Huhtikuu", "Toukokuu", "Kesäkuu", "Heinäkuu", "Elokuu", "Syyskuu", "Lokakuu", "Marraskuu", "Joulukuu"],
-  "calendar.current-day.name": ["Sunnuntai", "Maanantai", "Tiistai", "Keskiviikko", "Torstai", "Perjantai", "Lauantai"],
+  "calendar.weekdays.full-names": ["Maanantai", "Tiistai", "Keskiviikko", "Torstai", "Perjantai", "Lauantai", "Sunnuntai"],
   "calendar.add-event.header": "Lisää tapahtuma",
   "calendar.edit-event.header": "Muokkaa tapahtumaa",
   "calendar.start-time.description": "Alkaa",

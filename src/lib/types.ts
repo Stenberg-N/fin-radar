@@ -59,6 +59,8 @@ export type CalendarEventForm = {
   tags: CalendarTag[];
 };
 
+export type CalendarScope = "full" | "weekly";
+
 export type Note = {
   id: number;
   user_id: number;
