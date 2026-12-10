@@ -275,6 +275,7 @@ export const en: Translation = {
   "calendar.scopes": ["Full", "Weekly"],
   "calendar.hidden-events.toggle": "Toggle hidden events",
   "calendar.hidden-events.info": "A list of events that are not visible on the timeline. These events do not have a timeframe set.",
+  "calendar.hidden-events.empty": "No hidden items",
 
   // TRANSACTIONS TABLE
   "transactions-table.thead.headers": ["ID", "Date", "Category", "Amount", "Description", "Type"],

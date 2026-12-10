@@ -1,5 +1,6 @@
 import { get, writable } from "svelte/store";
 import { invoke } from "@tauri-apps/api/core";
+import { SvelteMap } from "svelte/reactivity";
 
 import type { CalendarEvent, CalendarDay, CalendarEventForm, CalendarEventWithTag, CalendarTag } from "./types";
 import { sendAlert } from "./classes/alertStore.svelte";
@@ -21,7 +22,7 @@ export let calendarDate = writable<Date>(new Date());
 export const calendarDays = writable<CalendarDay[]>([]);
 export const calendarEvents = writable<CalendarEventWithTag[]>([]);
 export const calendarTags = writable<CalendarTag[]>([]);
-export const monthWeeks: Map<number, CalendarDay[]> = new Map();
+export const monthWeeks: SvelteMap<number, CalendarDay[]> = new SvelteMap();
 
 const calendarDaysCache: Map<string, CalendarDay[]> = new Map();
 

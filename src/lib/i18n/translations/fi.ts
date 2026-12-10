@@ -274,6 +274,7 @@ export const fi: Translation = {
   "calendar.scopes": ["Koko kuukausi", "Per viikko"],
   "calendar.hidden-events.toggle": "Näytä/piilota ei-näkyvät tapahtumat",
   "calendar.hidden-events.info": "Lista tapahtumia jotka eivät näy aikajanalla. Näillä tapahtumilla ei ole asetettu aloitus- ja lopetusaikoja.",
+  "calendar.hidden-events.empty": "Ei piilotettuja tapahtumia",
 
   // TRANSACTIONS TABLE
   "transactions-table.thead.headers": ["ID", "Päivämäärä", "Kategoria", "Summa", "Kuvaus", "Tyyppi"],

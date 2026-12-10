@@ -159,7 +159,7 @@
     let base = source;
 
     if (calendarScope === "weekly") {
-      base = source.filter((d) => monthWeeks.get(currentWeek)?.some((day) => d.event.isodate === day.isodate));
+      base = source.filter((e) => monthWeeks.get(currentWeek)?.some((day) => e.event.isodate === day.isodate));
     }
 
     if (frozenIds && selectedFilterTagIds.size > 0) {
@@ -172,7 +172,7 @@
 
     return sortEvents(base);
   });
-  const invisibleEvents = $derived($calendarEvents.filter((e) => e.event.start_time === null || e.event.end_time === null));
+  const invisibleEvents = $derived(displayEvents.filter((e) => e.event.start_time === null || e.event.end_time === null));
   const filterTags = $derived($calendarTags.map((tag) => ({
     tag,
     isChecked: selectedFilterTagIds.has(tag.id),
@@ -510,7 +510,6 @@
       <button
         aria-label="Toggle invisible events list"
         class="button-primary transparent highlight outline default-corners"
-        disabled={invisibleEvents.length <= 0}
         onclick={() => updateUserPrefs("calendarPrefs", "isInvisibleEventsList", !$userPrefs.calendarPrefs.isInvisibleEventsList)}
         onmouseenter={(e) => hover.enter(e, { element: i18n.t["calendar.hidden-events.toggle"] as string })}
         onmouseleave={(e) => hover.leave(e)}
@@ -686,7 +685,7 @@
             calendarScope={calendarScope}
           />
 
-          {#if currentView !== "calendar" && $userPrefs.calendarPrefs.isInvisibleEventsList && invisibleEvents.length > 0}
+          {#if currentView !== "calendar" && $userPrefs.calendarPrefs.isInvisibleEventsList}
             <div
               id="invisible-events"
               class="flex column"
@@ -700,26 +699,30 @@
                   onmouseleave={(e) => hover.leave(e)}
                 ></span>
               </div>
-              {#each invisibleEvents as ce (ce.event.id)}
-                <div
-                  role="button"
-                  tabindex="0"
-                  class="item"
-                  onclick={() => alertBeforeProceeding(isEventFormChanged, () => editEvent({ event: ce.event, tags: ce.tags }))}
-                  onkeydown={(e) => {
-                    switch (e.key) {
-                      case 'Enter': alertBeforeProceeding(isEventFormChanged, () => editEvent({ event: ce.event, tags: ce.tags })); break;
-                    }
-                  }}
-                >
-                  <p
-                    onmouseenter={(e) => hover.enter(e, { element: ce.event.title })}
-                    onmouseleave={(e) => hover.leave(e)}
+              {#if invisibleEvents.length > 0}
+                {#each invisibleEvents as ce (ce.event.id)}
+                  <div
+                    role="button"
+                    tabindex="0"
+                    class="item"
+                    onclick={() => alertBeforeProceeding(isEventFormChanged, () => editEvent({ event: ce.event, tags: ce.tags }))}
+                    onkeydown={(e) => {
+                      switch (e.key) {
+                        case 'Enter': alertBeforeProceeding(isEventFormChanged, () => editEvent({ event: ce.event, tags: ce.tags })); break;
+                      }
+                    }}
                   >
-                    {ce.event.title}
-                  </p>
-                </div>
-              {/each}
+                    <p
+                      onmouseenter={(e) => hover.enter(e, { element: ce.event.title })}
+                      onmouseleave={(e) => hover.leave(e)}
+                    >
+                      {ce.event.title}
+                    </p>
+                  </div>
+                {/each}
+              {:else}
+                <p>{i18n.t["calendar.hidden-events.empty"]}</p>
+              {/if}
             </div>
           {/if}
         {:else}
