@@ -617,19 +617,17 @@
                     {event.title}
                   </p>
                   {#if startTime && endTime}
+                    {@const hoverMsg = ["start", "end"].map((key) => `${i18n.t[`calendar.${key}-time.description`] as string}: ${key === "start" ? startTime : endTime}`).join(", ")}
                     <div class="event-times-wrapper flex row">
-                      {#each [startTime, endTime] as time, i (i)}
-                        <div class="event-time-container flex row">
-                          <span role="contentinfo" class="span-icon img-small" style="mask-image: url('/{i === 0 ? 'clock' : 'hourglass-end'}.svg');"
-                            onmouseenter={(e) => hover.enter(e, { element: i18n.t[`calendar.${i === 0 ? 'start' : 'end'}-time.description`] as string })}
-                            onmouseleave={(e) => hover.leave(e)}
-                          ></span>
+                      <div class="event-time-container flex row">
+                        <span role="contentinfo" class="span-icon img-small" style="mask-image: url('/clock.svg');"></span>
                           <p
-                            onmouseenter={(e) => hover.enter(e, { element: time })}
+                            onmouseenter={(e) => hover.enter(e, { element: hoverMsg })}
                             onmouseleave={(e) => hover.leave(e)}
-                          >{time}</p>
-                        </div>
-                      {/each}
+                          >
+                            {startTime + " - " + endTime}
+                          </p>
+                      </div>
                     </div>
                   {/if}
                 </div>
@@ -949,10 +947,6 @@
             align-items: flex-start;
             width: 100%;
             overflow: hidden;
-
-            .event-times-wrapper {
-              gap: 0.5rem;
-            }
 
             > p {
               max-width: 100%;

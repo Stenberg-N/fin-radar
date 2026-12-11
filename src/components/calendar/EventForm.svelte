@@ -342,23 +342,19 @@
               onmouseleave={(e) => hover.leave(e)}
             ></span>
             <div class="flex">
-              <input maxlength="2" placeholder="00" class="primary-input" bind:value={form[input.keys[0] as TimeKey]}
-                onkeydown={(e) => {
-                  handleTimeInput(e.target, e);
-                  switch (e.key) {
-                    case 'Escape': clearElementContent(e, input.keys[0] as TimeKey);
-                  }
-                }}
-              />
-              <span>:</span>
-              <input maxlength="2" placeholder="00" class="primary-input" bind:value={form[input.keys[1] as TimeKey]}
-                onkeydown={(e) => {
-                  handleTimeInput(e.target, e);
-                  switch (e.key) {
-                    case 'Escape': clearElementContent(e, input.keys[1] as TimeKey);
-                  }
-                }}
-              />
+              {#each Array.from({ length: 2 }, (_, i) => i) as inp}
+                <input maxlength="2" placeholder="00" class="primary-input" bind:value={form[input.keys[inp] as TimeKey]}
+                  onkeydown={(e) => {
+                    handleTimeInput(e.target, e);
+                    switch (e.key) {
+                      case 'Escape': clearElementContent(e, input.keys[inp] as TimeKey);
+                    }
+                  }}
+                />
+                {#if inp === 0}
+                  <span>:</span>
+                {/if}
+              {/each}
             </div>
           </div>
         {/each}
