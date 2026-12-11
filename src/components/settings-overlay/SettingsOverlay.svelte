@@ -135,12 +135,9 @@
     inset: 48px 0 0 0;
     justify-content: flex-start;
     padding: 0 0.5rem 0.5rem;
+    gap: 0.25rem;
     background-color: var(--color-primary1);
     contain: layout style;
-
-    #main-settings-overlay-gutter {
-      margin: 0 4px;
-    }
   }
 
   #main-settings-overlay-sidebar {

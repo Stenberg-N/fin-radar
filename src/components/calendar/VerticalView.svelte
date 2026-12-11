@@ -55,11 +55,16 @@
       <div class="column-header flex">
         {column}
       </div>
-      <div class="content">
-        {#each events as ce}
-          <p>{ce?.event.title}</p>
-        {/each}
-      </div>
+      {#each HOURS as _, hour (hour)}
+        {@const hourEvents = events.filter((ce) => Math.floor((ce.event.start_time ?? 0) / 3600) === hour)}
+        <div class="hour-content flex column" style="grid-row: {hour + 2};">
+          {#each hourEvents as ce}
+            <p>
+              {ce?.event.title}
+            </p>
+          {/each}
+        </div>
+      {/each}
     </div>
   {/each}
 </div>
@@ -68,7 +73,7 @@
   #calendar-vertical-view-main {
     display: grid;
     grid-template-columns: var(--columns);
-    grid-template-rows: 3rem auto;
+    grid-template-rows: 3rem repeat(24, auto);
     width: 100%;
     height: 100%;
     overflow: auto;
@@ -97,8 +102,10 @@
     }
 
     #timeline-y {
-      grid-row: 2;
+      grid-row: 2 / span 24;
       grid-column: 1;
+      display: grid;
+      grid-template-rows: subgrid;
       left: 0;
       z-index: 2;
       border-right: 1px solid var(--outline-color2);
@@ -112,13 +119,14 @@
     }
 
     .column-header {
+      grid-row: 1;
       top: 0;
       z-index: 1;
       border-bottom: 1px solid var(--outline-color2);
     }
 
     .event-column {
-      grid-row: 1 / span 2;
+      grid-row: 1 / span 25;
       display: grid;
       grid-template-rows: subgrid;
 
@@ -127,7 +135,9 @@
       }
     }
 
-    .content {
+    .hour-content {
+      justify-content: flex-start;
+      align-items: flex-start;
       padding: 0.25rem;
     }
 
