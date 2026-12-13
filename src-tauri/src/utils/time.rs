@@ -1,3 +1,5 @@
+use std::num::ParseIntError;
+
 use time::{OffsetDateTime, macros::{format_description}};
 use log::error;
 
@@ -50,4 +52,25 @@ pub(crate) fn validate_year_month(year_month: &str, username: &str) -> Result<St
     };
 
     Ok(format!("{}-{}", year, month))
+}
+
+/// Returns an array consisting of the next and last YYYY-MM date stamps from the given year_month.
+/// 
+/// The first value is the last YYYY-MM date and the second value is the next YYYY-MM date.
+pub(crate) fn next_last_months(year_month: &str) -> Result<[String; 2], ParseIntError> {
+    let date_parts: Vec<u32> = year_month.split("-").into_iter().map(|p| p.parse::<u32>()).collect::<Result<Vec<u32>, ParseIntError>>()?;
+    let year = date_parts[0];
+    let month = date_parts[1];
+
+    let next_month = month % 12 + 1;
+    let last_m = month - 1;
+    let last_month = if last_m == 0 { 12 } else { last_m };
+
+    let new_year1 = if next_month == 1 { year + 1 } else { year };
+    let new_year2 = if last_month == 12 { year - 1 } else { year };
+
+    let stamp1 = format!("{}-{:0>2}", new_year2, last_month);
+    let stamp2 = format!("{}-{:0>2}", new_year1, next_month);
+
+    Ok([stamp1, stamp2])
 }

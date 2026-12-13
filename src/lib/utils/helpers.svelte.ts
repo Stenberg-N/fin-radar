@@ -88,6 +88,46 @@ export const toYearMonth = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() +
 export const formatMonthYear = (d: Date) => `${(i18n.t["calendar.monthnames"] as string[])[d.getMonth()]}, ${d.getFullYear()}`;
 
 /**
+ * Returns the given Date object formatted as [day].[month].[year].
+ * 
+ * @example
+ * const date = new Date(2026, 10, 1);
+ * const formatted = formatDate(date);
+ * console.log(formatted); // => "1.11.2026"
+ */
+export const formatDate = (d: Date) => `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+
+/**
+ * Returns the given seconds as HH:MM
+ * 
+ * @example
+ * const seconds = 12600;
+ * const formatted = secondsToHourMinutes(seconds);
+ * console.log(formatted); // => "03:30"
+ */
+export const secondsToHourMinutes = (s: number) => `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}`;
+
+/**
+ * Returns the ISO week from the given date.
+ * 
+ * @example
+ * const date = new Date(2026, 10, 10);
+ * const week = getISOWeek(date);
+ * console.log(week); // => 46
+ */
+export const getISOWeek = (d: Date) => {
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dayIdx = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - dayIdx);
+
+  const yearStart = new Date(Date.UTC(date.getFullYear(), 0, 1));
+  const msPerDay = 86_400_000;
+  const week = Math.ceil(((date.getTime() - yearStart.getTime()) / msPerDay + 1) / 7);
+
+  return week;
+};
+
+/**
  * Used to warn the user about unsaved changes before proceeding.
  * 
  * Returns a promise that can be awaited. Use e.g. in situations where the alert must be handled before moving forward.

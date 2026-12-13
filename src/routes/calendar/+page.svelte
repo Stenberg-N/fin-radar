@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
   import { cubicInOut } from "svelte/easing";
-  import { fade, fly, slide } from "svelte/transition";
+  import { fly, slide } from "svelte/transition";
   import { onNavigate } from "$app/navigation";
   import { SvelteSet } from "svelte/reactivity";
 
@@ -13,7 +13,7 @@
   import { Gutter } from "#lib/classes/gutter.svelte.ts";
   import { HoverTitle } from "#lib/classes/hoverTitle.svelte.ts";
   import { resetGutter, updateUserPrefs, userPrefs } from "#lib/utils/prefsStore.ts";
-  import { formatMonthYear, toIsoDate, toYearMonth, alertBeforeProceeding } from "#lib/utils/helpers.svelte.ts";
+  import { formatMonthYear, toIsoDate, toYearMonth, alertBeforeProceeding, secondsToHourMinutes } from "#lib/utils/helpers.svelte.ts";
 
   import EventForm from "../../components/calendar/EventForm.svelte";
   import TagsList from "../../components/calendar/TagsList.svelte";
@@ -42,6 +42,9 @@
   };
   type HoverTarget = { element: "filter" | "sort" | "order" | "add" | "tags" | "nav-back" | "nav-forward" | "event-list" | "calendar-now" | "calendar-selected" | string };
   type ViewType = "calendar" | "horizontal" | "vertical";
+  type SortDataOption = "date" | "title" | "time";
+
+  const sortDataTypeOptions: SortDataOption[] = ["date", "title", "time"];
 
   const eventListControls = [
     {
@@ -64,7 +67,7 @@
     },
     {
       ariaLabel: "Sort by event property",
-      onClick: () => sortData.type === 'date' ? sortData.type = 'text' : sortData.type = 'date',
+      onClick: () => sortData.type = sortDataTypeOptions[(sortDataTypeOptions.indexOf(sortData.type) + 1) % sortDataTypeOptions.length],
       img: "bars-sort.svg",
       toggled: null,
     },
@@ -104,6 +107,24 @@
       bg: "var(--color-highlight1-transparent)",
       outline: "var(--color-highlight1-dimmed)",
       hovered: "var(--color-highlight1-transparent-dimmed)",
+      text: "var(--color-white-primary1)",
+    },
+    blue: {
+      bg: "var(--color-highlight3-transparent)",
+      outline: "var(--color-highlight3-dimmed)",
+      hovered: "var(--color-highlight3-transparent-dimmed)",
+      text: "var(--color-white-primary1)",
+    },
+    green: {
+      bg: "var(--color-highlight5-transparent)",
+      outline: "var(--color-highlight5-dimmed)",
+      hovered: "var(--color-highlight5-transparent-dimmed)",
+      text: "var(--color-white-primary1)",
+    },
+    purple: {
+      bg: "var(--color-highlight4-transparent)",
+      outline: "var(--color-highlight4-dimmed)",
+      hovered: "var(--color-highlight4-transparent-dimmed)",
       text: "var(--color-white-primary1)",
     },
     dark: {
@@ -147,7 +168,7 @@
   let direction = $state(1);
   let searchRegex = $state<RegExp | null>(null);
   let selectedFilterTagIds: SvelteSet<number> = new SvelteSet();
-  let sortData = $state<{ type: 'date' | 'text'; ascending: boolean }>({ type: 'date', ascending: true });
+  let sortData = $state<{ type: SortDataOption; ascending: boolean }>({ type: 'date', ascending: true });
 
   const hover = new HoverTitle<HoverTarget>();
   const gutter = new Gutter();
@@ -156,7 +177,8 @@
   let frozenIds = $state<Set<number> | null>(null);
   const displayEvents = $derived.by(() => {
     const source = $calendarEvents;
-    let base = source;
+    const dates = new Set([...monthWeeks.values()].flat().map((d) => d.isodate));
+    let base = source.filter((e) => dates.has(e.event.isodate));
 
     if (calendarScope === "weekly") {
       base = source.filter((e) => monthWeeks.get(currentWeek)?.some((day) => e.event.isodate === day.isodate));
@@ -296,7 +318,8 @@
 
       switch (sortData.type) {
         case "date": order = new Date(a.event.isodate).getTime() - new Date(b.event.isodate).getTime(); break;
-        case "text": order = a.event.title.localeCompare(b.event.title); break;
+        case "title": order = a.event.title.localeCompare(b.event.title); break;
+        case "time": order = (a.event.start_time ?? 0) - (b.event.start_time ?? 0); break;
       }
 
       return sortData.ascending ? order : -order;
@@ -448,7 +471,7 @@
         case "add": return i18n.t[isEventFormVisible ? "cancel.button" : "calendar.add-event.header"] as string;
         case "filter": return i18n.t["filter-list-header"] as string;
         case "order": return i18n.t["sorted-by.order"] + ((i18n.t["sorted-by.order.options"] as string[])[sortData.ascending ? 0 : 1] as string);
-        case "sort": return i18n.t["sorted-by.title"] as string + i18n.t[`${sortData.type === "date" ? "date" : "title"}-input.description`] as string;
+        case "sort": return i18n.t["sorted-by.title"] as string + i18n.t[`${sortData.type === "time" ? "time" : sortData.type+"-input"}.description`] as string;
         case "tags": return i18n.t["calendar.tags-list-header"] as string;
         case "nav-back": return (i18n.t[`${calendarScope === "weekly" ? "week" : "month"}-transition-buttons`] as string[])[0];
         case "nav-forward": return (i18n.t[`${calendarScope === "weekly" ? "week" : "month"}-transition-buttons`] as string[])[1];
@@ -500,7 +523,7 @@
     />
     {#if currentView !== "calendar"}
       <ItemSelect
-        data={["red", "dark", "light"]}
+        data={[...Object.keys(eventColors)]}
         titleTranslationKey="calendar.event-colors.title"
         onItemSelect={(item) => updateUserPrefs("calendarPrefs", "eventColor", item as "red" | "dark" | "light")}
         overrideDefaultStartValue={$userPrefs.calendarPrefs.eventColor}
@@ -520,7 +543,7 @@
   </div>
 
   <div id="calendar-content" class="flex row">
-    <div id="calendar-sidebar" class="flex column" style="width: {EVENT_LIST_WIDTH}px;">
+    <div id="calendar-sidebar" class="flex column" style="width: {EVENT_LIST_WIDTH}px;" style:--outline={isEventsListVisible ? "1px solid var(--outline-color2)" : ""}>
       {#if isEventsListVisible}
         {@const options = ["add", "tags", "filter", "sort", "order"] as const}
         <div class="calendar-sidebar-top-bar flex">
@@ -570,13 +593,17 @@
           style:--weekdays-height={`${WEEKDAYS_HEIGHT}px`}
         >
           <div id="calendar-weekdays">
-            {#each (i18n.t["calendar.weekdays"] as string[]) as day}
+            {#each (i18n.t["calendar.weekdays"] as string[]) as day (day)}
               <p>{day}</p>
             {/each}
           </div>
           <div id="calendar-grid-wrapper">
             {#key toYearMonth($calendarDate)}
-              <div id="calendar-days-grid" in:fade={{ duration: 500, easing: cubicInOut }}>
+              <div
+                id="calendar-days-grid"
+                in:fly={{ x: -direction * EVENT_LIST_WIDTH / 2, duration: 400, easing: cubicInOut }}
+                out:fly={{ x: direction * EVENT_LIST_WIDTH / 2, duration: 400, easing: cubicInOut }}
+              >
                 {#each $calendarDays as day (day.isodate)}
                   <button
                     class="button-primary transparent highlight calendar-day"
@@ -604,9 +631,9 @@
 
         <div id="calendar-event-wrapper" class="flex column">
           {#each displayEvents as { event, tags } (event.id)}
-            {@const startTime = event.start_time !== null ? `${String(Math.floor(event.start_time / 3600)).padStart(2, '0')}:${String(Math.floor(event.start_time % 3600 / 60)).padStart(2, '0')}` : null}
-            {@const endTime = event.end_time !== null ? `${String(Math.floor(event.end_time / 3600)).padStart(2, '0')}:${String(Math.floor(event.end_time % 3600 / 60)).padStart(2, '0')}` : null}
-            <div role="button" tabindex="0" class="calendar-event flex column" in:fly={{ x: -EVENT_LIST_WIDTH, duration: 400, easing: cubicInOut }}>
+            {@const startTime = event.start_time !== null ? secondsToHourMinutes(event.start_time) : null}
+            {@const endTime = event.end_time !== null ? secondsToHourMinutes(event.end_time) : null}
+            <div class="calendar-event flex column" in:fly={{ x: EVENT_LIST_WIDTH / 2, duration: 400, easing: cubicInOut }}>
               <div class="flex">
                 <DateBox date={event.isodate} theme="darker" noPadding={true} />
                 <div class="event-content flex column">
@@ -681,6 +708,7 @@
             isEventFormChanged={isEventFormChanged}
             color={color}
             calendarScope={calendarScope}
+            currentWeek={currentWeek}
           />
 
           {#if currentView !== "calendar" && $userPrefs.calendarPrefs.isInvisibleEventsList}
@@ -824,7 +852,7 @@
     flex-shrink: 0;
     justify-content: flex-start;
     align-items: flex-start;
-    border-right: 1px solid var(--outline-color2);
+    border-right: var(--outline);
     will-change: width;
     background-color: var(--color-secondary1);
 
@@ -849,9 +877,10 @@
       &.is-weekly::before {
         content: "";
         position: absolute;
-        top: 0;
+        top: 1px;
+        right: 3px;
         z-index: 0;
-        width: calc(100% - 0.375rem);
+        width: calc(100% - 0.5rem);
         height: calc((100% - var(--weekdays-height)) / 6 - 1px);
         outline: 1px solid var(--color-highlight5);
         transform: translate3d(-1px, var(--weekly-top), 0);
@@ -861,25 +890,30 @@
       #calendar-weekdays {
         display: grid;
         grid-template-columns: repeat(7, 1fr);
-        height: var(--weekdays-height);
         gap: 3px;
 
         p {
+          flex: 1;
           margin: 0;
           font-size: 14px;
           text-align: center;
           user-select: none;
         }
       }
-      
+
       #calendar-grid-wrapper {
+        position: relative;
+        height: calc(6 * var(--day-height) + 5 * 3px + 2px);
         overflow: hidden;
       }
       
       #calendar-days-grid {
+        position: absolute;
         display: grid;
         grid-template-columns: repeat(7, 1fr);
+        width: 100%;
         gap: 3px;
+        padding: 1px;
 
         .calendar-day {
           z-index: 1;

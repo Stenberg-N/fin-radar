@@ -22,7 +22,7 @@ use crate::{
         crypto::{KEY_LEN, decrypt, encrypt},
         session::SessionData,
     },
-    utils::time::{create_timestamp, validate_year_month},
+    utils::time::{create_timestamp, next_last_months, validate_year_month},
 };
 
 async fn fetch_and_cache_calendar_events(
@@ -209,24 +209,37 @@ pub async fn get_calendar_events(
 
     let year_month = validate_year_month(&year_month, &session.user.name)?;
     let key = format!("{}-{}-calevents", session.user.id, year_month);
+
+    let next_last_month = next_last_months(&year_month).map_err(|e| {
+        error!("Failed to parse next and last months: {:#?}", e);
+        "An error occurred".to_string()
+    })?;
+    let last_month_key = format!("{}-{}-calevents", session.user.id, next_last_month[0]);
+    let next_month_key = format!("{}-{}-calevents", session.user.id, next_last_month[1]);
+
     let dek = session.get_dek(&state.session)?;
 
-    let calendar_events = match state.session.cache.contains(&key) {
-        Ok(true) => {
-            match state.session.cache.get_calendar_events(&key) {
-                Ok(Some(events)) => events.values().cloned().collect(),
-                Ok(None) => fetch_and_cache_calendar_events(state, &year_month, &key, session.user.id, &session.user.name, &dek).await?,
-                Err(e) => {
-                    error!("CACHE POISONED ({}): Failed to get calendar events from cache for user '{}': {:#?}", create_timestamp(), session.user.name, e);
-                    fetch_and_cache_calendar_events(state, &year_month, &key, session.user.id, &session.user.name, &dek).await?
+    let mut calendar_events: Vec<CalendarEvent> = Vec::new();
+    for (y_m, key) in [(&next_last_month[0], last_month_key), (&year_month, key), (&next_last_month[1], next_month_key)] {
+        let events = match state.session.cache.contains(&key) {
+            Ok(true) => {
+                match state.session.cache.get_calendar_events(&key) {
+                    Ok(Some(events)) => events.values().cloned().collect(),
+                    Ok(None) => fetch_and_cache_calendar_events(state, y_m, &key, session.user.id, &session.user.name, &dek).await?,
+                    Err(e) => {
+                        error!("CACHE POISONED ({}): Failed to get calendar events from cache for user '{}': {:#?}", create_timestamp(), session.user.name, e);
+                        fetch_and_cache_calendar_events(state, y_m, &key, session.user.id, &session.user.name, &dek).await?
+                    }
                 }
+            },
+            Ok(false) => fetch_and_cache_calendar_events(state, y_m, &key, session.user.id, &session.user.name, &dek).await?,
+            Err(e) => {
+                error!("CACHE POISONED ({}): Failed to check cache for user '{}': {:#?}", create_timestamp(), session.user.name, e);
+                fetch_and_cache_calendar_events(state, y_m, &key, session.user.id, &session.user.name, &dek).await?
             }
-        },
-        Ok(false) => fetch_and_cache_calendar_events(state, &year_month, &key, session.user.id, &session.user.name, &dek).await?,
-        Err(e) => {
-            error!("CACHE POISONED ({}): Failed to check cache for user '{}': {:#?}", create_timestamp(), session.user.name, e);
-            fetch_and_cache_calendar_events(state, &year_month, &key, session.user.id, &session.user.name, &dek).await?
-        }
+        };
+
+        calendar_events.extend_from_slice(&events);
     };
 
     let event_ids: Vec<i64> = calendar_events.iter().map(|e| e.id).collect();

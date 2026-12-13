@@ -30,7 +30,7 @@ type SettingsOverlayPrefs = {
 
 type CalendarPrefs = {
   gutterAt: number;
-  eventColor: "red" | "dark" | "light";
+  eventColor: "red" | "blue" | "green" | "purple" | "dark" | "light";
   isInvisibleEventsList: boolean;
 };
 

@@ -161,6 +161,8 @@ export const addCalendarEvent = async (form: CalendarEventForm) => {
     const newEvent: CalendarEvent = await invoke('add_calendar_event', { form: result.payload });
     calendarEvents.update((currentEvents) => [...currentEvents, { event: newEvent, tags: form.tags }]);
 
+    // TODO: Refactor to change to true only when an event is added outside of the current year month +- 1.
+    // I.e. if today is 2026-09, the added event's isodate should be something else that falls out of the scope of 2026-08 to 2026-10.
     if (newEvent.isodate.slice(0, 7) !== calendarYearMonthIsodate) needsRefresh = true;
     if (needsRefresh) getCalendarEvents();
 

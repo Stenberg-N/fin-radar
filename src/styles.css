@@ -44,8 +44,17 @@ html {
   --color-highlight1-transparent-dimmed: rgba(255, 70, 70, 0.15);
   --color-highlight2: rgba(255, 255, 255, 0.1);
   --color-highlight3: rgb(0, 150, 255);
+  --color-highlight3-dimmed: rgba(0, 150, 255, 0.8);
+  --color-highlight3-transparent: rgba(0, 150, 255, 0.2);
+  --color-highlight3-transparent-dimmed: rgba(0, 150, 255, 0.15);
   --color-highlight4: rgb(110, 60, 255);
+  --color-highlight4-dimmed: rgba(110, 60, 255, 0.8);
+  --color-highlight4-transparent: rgba(110, 60, 255, 0.2);
+  --color-highlight4-transparent-dimmed: rgba(110, 60, 255, 0.15);
   --color-highlight5: rgb(170, 255, 170);
+  --color-highlight5-dimmed: rgba(170, 255, 170, 0.8);
+  --color-highlight5-transparent: rgba(170, 255, 170, 0.2);
+  --color-highlight5-transparent-dimmed: rgba(170, 255, 170, 0.15);
   --color-negative: #c34646;
   --color-negative-dimmed: rgba(195, 70, 70, 0.2);
   --color-positive: #aaffaa;

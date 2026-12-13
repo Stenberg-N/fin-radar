@@ -92,7 +92,7 @@
 
   <div id="scroll-area" class="flex column" use:handleHorizontalScroll={{ scrollMultiplier: 0.4 }}>
     <div bind:clientHeight={hoursElementHeight} id="hours-container" class="flex">
-      {#each HOURS as hour, i (i)}
+      {#each HOURS as hour (hour)}
         <p>{hour}</p>
       {/each}
     </div>
