@@ -192,26 +192,7 @@ pub async fn add_transaction(
 
     info!("Transaction added successfully by user '{}'", session.user.name);
 
-    if let Some(value) = date.get(..7) {
-        let year_month = value;
-        let key = format!("{}-{}-txs", session.user.id, year_month);
-        let year = &value[..4];
-        let year_key = format!("{}-{}-txs", session.user.id, year);
-
-        for k in [&key, &year_key] {
-            match state.session.cache.contains(k) {
-                Ok(true) => {
-                    state.session.cache.update_cache(k, &HashMap::from([(transaction.id, transaction.clone())]), &UpdateTask::Update, "Failed to add transaction to cache during transaction creation")
-                },
-                Ok(false) => {},
-                Err(e) => {
-                    error!("CACHE POISONED ({}): Failed to check cache for user '{}'. Clearing the cache: {:#?}", create_timestamp(), session.user.name, e);
-                }
-            }
-        }
-    } else {
-        error!("CACHING FAILED ({}): Failed to add transaction to cache for user '{}': Invalid date", create_timestamp(), session.user.name);
-    }
+    state.session.cache.update_cache(&HashMap::from([(transaction.id, transaction.clone())]), &UpdateTask::Update, "Failed to add transaction to cache during transaction creation");
 
     Ok(transaction)
 }
@@ -311,6 +292,8 @@ pub async fn delete_transaction(
         "An error occurred".to_string()
     })?;
 
+    validate_year_month(&year_month, &session.user.name)?;
+
     if ids.is_empty() {
         warn!("Transactions sent for deletion at {} by user '{}' were empty", create_timestamp(), session.user.name);
         return Err("No transactions provided".to_string());
@@ -373,16 +356,7 @@ pub async fn delete_transaction(
     let rows_deleted = result.rows_affected();
     info!("User '{}' successfully deleted {} transactions at {}", session.user.name, rows_deleted, create_timestamp());
 
-    if let Ok(year_month) = validate_year_month(&year_month, &session.user.name) {
-        let key = format!("{}-{}-txs", session.user.id, year_month);
-        let year_key = format!("{}-{}-txs", session.user.id, &year_month[..4]);
-
-        for k in [&key, &year_key] {
-            if let Ok(true) = state.session.cache.contains(k) {
-                state.session.cache.update_cache(k, &deleted_transactions.clone().into_iter().map(|t| (t.id, t)).collect(), &UpdateTask::Delete, "Failed to delete transactions from cache");
-            }
-        }
-    }
+    state.session.cache.update_cache(&deleted_transactions.clone().into_iter().map(|t| (t.id, t)).collect(), &UpdateTask::Delete, "Failed to delete transactions from cache");
 
     Ok(deleted_transactions)
 }
@@ -399,6 +373,8 @@ pub async fn update_transaction(
         error!("Updating transaction failed at {} due to: {:#?}", create_timestamp(), e);
         "An error occurred".to_string()
     })?;
+
+    validate_year_month(&year_month, &session.user.name)?;
 
     if transactions.is_empty() {
         warn!("TRANSACTION UPDATE FAILED ({}): User '{}' provided no transactions", create_timestamp(), session.user.name);
@@ -479,16 +455,7 @@ pub async fn update_transaction(
 
     info!("User '{}' updated {} transactions successfully", session.user.name, updated_transactions.len());
     
-    if let Ok(year_month) = validate_year_month(&year_month, &session.user.name) {
-        let key = format!("{}-{}-txs", session.user.id, year_month);
-        let year_key = format!("{}-{}-txs", session.user.id, &year_month[..4]);
-
-        for k in [&key, &year_key] {
-            if let Ok(true) = state.session.cache.contains(k) {
-                state.session.cache.update_cache(k, &updated_transactions, &UpdateTask::Update, "Failed to update transactions to cache");
-            }
-        }
-    }
+    state.session.cache.update_cache(&updated_transactions, &UpdateTask::Update, "Failed to update transactions to cache");
 
     Ok(())
 }

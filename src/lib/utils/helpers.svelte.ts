@@ -134,7 +134,8 @@ export const getISOWeek = (d: Date) => {
  * 
  * @param condition A boolean variable that determines if an alert is to be sent about unsaved changes.
  * @param action A callback to run when the condition is false or the confirm button is hit on the alert.
- * @param msgs Used to override the default messages for the alert. Pass down a single string or an array of two strings. The first string will be shown first and the second string, if provided, will be on its own line on the next row.
+ * @param msgs Used to override the default messages for the alert. Pass down a single string or an array of two strings.
+ *             The first string will be shown first and the second string, if provided, will be on its own line on the next row.
  */
 export const alertBeforeProceeding = (
   condition: boolean,
@@ -161,3 +162,18 @@ export const alertBeforeProceeding = (
     });
   });
 };
+
+/**
+ * Returns an array of two strings in YYYY-MM format.
+ * 
+ * The first string is the last month and the other the next.
+ * 
+ * @example
+ * const date = new Date(2026, 11, 21);
+ * const nextLastMonths = getNextLastMonths(date);
+ * console.log(nextLastMonths); // => ["2026-11", "2027-01"]
+ */
+export const getNextLastMonths = ((d: Date) => [
+  toYearMonth(new Date(d.getFullYear(), d.getMonth() - 1)),
+  toYearMonth(new Date(d.getFullYear(), d.getMonth() + 1))
+]);

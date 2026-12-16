@@ -4,7 +4,7 @@ import { SvelteMap } from "svelte/reactivity";
 
 import type { CalendarEvent, CalendarDay, CalendarEventForm, CalendarEventWithTag, CalendarTag } from "./types";
 import { sendAlert } from "./classes/alertStore.svelte";
-import { toIsoDate, toYearMonth } from "./utils/helpers.svelte";
+import { toIsoDate, toYearMonth, getNextLastMonths } from "./utils/helpers.svelte";
 import { i18n } from "./i18n/i18n.svelte";
 
 // Since the event form uses startTime and endTime split into hours and minutes, and Rust expects a single number for both of these, this data structure is used to sum the values up before sending them to Rust.
@@ -15,7 +15,7 @@ type EventForm = {
   start_time: number | null;
   end_time: number | null;
   tags: CalendarTag[];
-}
+};
 
 let calendarYearMonthIsodate: string = toYearMonth(new Date());
 export let calendarDate = writable<Date>(new Date());
@@ -148,7 +148,6 @@ const craftPayload = (form: CalendarEventForm) => {
 //
 
 export const addCalendarEvent = async (form: CalendarEventForm) => {
-  let needsRefresh: boolean = false;
   if (!form) return { success: false };
 
   try {
@@ -161,10 +160,8 @@ export const addCalendarEvent = async (form: CalendarEventForm) => {
     const newEvent: CalendarEvent = await invoke('add_calendar_event', { form: result.payload });
     calendarEvents.update((currentEvents) => [...currentEvents, { event: newEvent, tags: form.tags }]);
 
-    // TODO: Refactor to change to true only when an event is added outside of the current year month +- 1.
-    // I.e. if today is 2026-09, the added event's isodate should be something else that falls out of the scope of 2026-08 to 2026-10.
-    if (newEvent.isodate.slice(0, 7) !== calendarYearMonthIsodate) needsRefresh = true;
-    if (needsRefresh) getCalendarEvents();
+    const ignoredMonths = [...getNextLastMonths(new Date(calendarYearMonthIsodate)), calendarYearMonthIsodate];
+    if (!ignoredMonths.includes(newEvent.isodate.slice(0, 7))) getCalendarEvents();
 
     return { success: true };
   } catch {
@@ -251,7 +248,7 @@ export const updateCalendarEvent = async (form: CalendarEventForm, eventObj: Cal
 
   const areTagsEqual = eventObj.tags.length === form.tags.length && eventObj.tags.every((value) => form.tags.some((tag) => tag.id === value.id && tag.name === value.name && tag.user_id === value.user_id));
 
-  if(
+  if (
     eventObj.event.isodate === form.isodate &&
     eventObj.event.title === form.title &&
     eventObj.event.description === form.description &&
@@ -272,11 +269,17 @@ export const updateCalendarEvent = async (form: CalendarEventForm, eventObj: Cal
     if (!result.success) return { success: false };
 
     const updatedEvent: CalendarEvent = await invoke('update_calendar_event', { form: result.payload, eventId: eventObj.event.id });
-    calendarEvents.update((currentEvents) =>
-      currentEvents.map((obj) => {
-        return obj.event.id === updatedEvent.id ? { event: updatedEvent, tags: form.tags } : { event: obj.event, tags: obj.tags };
-      })
-    );
+
+    const ignoredMonths = [...getNextLastMonths(new Date(calendarYearMonthIsodate)), calendarYearMonthIsodate];
+    if (!ignoredMonths.includes(updatedEvent.isodate.slice(0, 7))) {
+      getCalendarEvents();
+    } else {
+      calendarEvents.update((currentEvents) =>
+        currentEvents.map((obj) => {
+          return obj.event.id === updatedEvent.id ? { event: updatedEvent, tags: form.tags } : { event: obj.event, tags: obj.tags };
+        })
+      );
+    }
 
     sendAlert({
       message: "alert.update-calendar-event.success",

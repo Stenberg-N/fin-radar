@@ -64,7 +64,9 @@ async fn fetch_and_cache_calendar_events(
         calendar_events.push(event);
     }
 
-    state.session.cache.cache_results(key.to_string(), CacheData::from(calendar_events.clone()), "Failed to set calendar events to cache during fetch");
+    if !calendar_events.is_empty() {
+        state.session.cache.cache_results(key.to_string(), CacheData::from(calendar_events.clone()), "Failed to set calendar events to cache during fetch");
+    }
 
     Ok(calendar_events)
 }
@@ -175,7 +177,7 @@ pub async fn add_calendar_event(
 
         match state.session.cache.contains(&key) {
             Ok(true) => {
-                state.session.cache.update_cache(&key, &HashMap::from([(new_event.id, new_event.clone())]), &UpdateTask::Update, "Failed to add calendar event to cache during event creation");
+                state.session.cache.update_cache(&HashMap::from([(new_event.id, new_event.clone())]), &UpdateTask::Update, "Failed to add calendar event to cache during event creation");
             },
             Ok(false) => {},
             Err(e) => {
@@ -318,14 +320,7 @@ pub async fn delete_calendar_event(
 
     info!("CALENDAR EVENT DELETION SUCCESS ({}): User '{}' deleted a calendar event successfully", create_timestamp(), session.user.name);
 
-    if let Some(value) = event.isodate.get(..7) {
-        let year_month = value;
-        let key = format!("{}-{}-calevents", session.user.id, year_month);
-
-        state.session.cache.update_cache(&key, &HashMap::from([(event.id, event)]), &UpdateTask::Delete, "Failed to delete calendar event from cache");
-    } else {
-        error!("CACHE DELETION FAILED ({}): Calendar event date invalid for user '{}', event ID: '{}'", create_timestamp(), session.user.name, event.id);
-    }
+    state.session.cache.update_cache(&HashMap::from([(event.id, event)]), &UpdateTask::Delete, "Failed to delete calendar event from cache");
 
     Ok(())
 }
@@ -481,14 +476,7 @@ pub async fn update_calendar_event(
 
     info!("CALENDAR EVENT UPDATED SUCCESSFULLY ({}): User '{}' updated a calendar event", create_timestamp(), session.user.name);
 
-    if let Some(value) = form.isodate.get(..7) {
-        let year_month = value;
-        let key = format!("{}-{}-calevents", session.user.id, year_month);
-
-        state.session.cache.update_cache(&key, &HashMap::from([(updated_event.id, updated_event.clone())]), &UpdateTask::Update, "Failed to update calendar event in cache");
-    } else {
-        error!("CACHE UPDATE FAILED ({}): Calendar event date invalid for user '{}', event ID: '{}'", create_timestamp(), session.user.name, updated_event.id);
-    }
+    state.session.cache.update_cache(&HashMap::from([(updated_event.id, updated_event.clone())]), &UpdateTask::Update, "Failed to update calendar event in cache");
 
     Ok(updated_event)
 }

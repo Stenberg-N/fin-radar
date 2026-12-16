@@ -30,7 +30,7 @@
 </script>
 
 <div bind:this={alertEl} role="alert" class="alert" transition:fly={{ y: 50, duration: 200, easing: cubicInOut }} onmouseenter={alert.pause} onmouseleave={alert.resume}>
-  <button aria-label="Close alert" class="button-primary transparent highlight" style="position: absolute; top: 2px; right: 2px; width: 20px; height: 20px;" onclick={alert.destroy}>
+  <button aria-label="Close alert" class="button-primary transparent highlight" style="position: absolute; top: 2px; right: 2px; width: 20px; height: 20px;" onclick={() => {alert.config.onCancel(); alert.destroy(); }}>
     <span class="span-icon" style="mask-image: url('/close-x.svg'); width: 10px; height: 10px;"></span>
   </button>
   <p class="alert-message">

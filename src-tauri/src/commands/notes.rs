@@ -158,7 +158,7 @@ pub async fn create_note(
 
     match state.session.cache.contains(&key) {
         Ok(true) => {
-            state.session.cache.update_cache(&key, &HashMap::from([(note.id, note.clone())]), &UpdateTask::Update, "Failed to add note to cache during note creation");
+            state.session.cache.update_cache(&HashMap::from([(note.id, note.clone())]), &UpdateTask::Update, "Failed to add note to cache during note creation");
         },
         Ok(false) => {},
         Err(e) => {
@@ -327,8 +327,7 @@ pub async fn update_note(
         );
     }
 
-    let key = format!("{}-notes", session.user.id);
-    state.session.cache.update_cache(&key, &updated_notes, &UpdateTask::Update, "Failed to update note in cache during note update");
+    state.session.cache.update_cache(&updated_notes, &UpdateTask::Update, "Failed to update note in cache during note update");
 
     Ok(())
 }
@@ -378,9 +377,7 @@ pub async fn delete_note(
 
     info!("User '{}' successfully deleted a note at {}", session.user.name, create_timestamp());
 
-    let key = format!("{}-notes", session.user.id);
-
-    state.session.cache.update_cache(&key, &HashMap::from([(note.id, note)]), &UpdateTask::Delete, "Failed to delete note from cache on note deletion");
+    state.session.cache.update_cache(&HashMap::from([(note.id, note)]), &UpdateTask::Delete, "Failed to delete note from cache on note deletion");
 
     Ok(())
 }
@@ -531,15 +528,64 @@ pub async fn delete_tab(
         return Err("An error occurred".to_string());
     }
 
+    let mut tx = state.db.begin().await.map_err(|e| {
+        error!("Failed to begin transaction: {:#?}", e);
+        "Database error".to_string()
+    })?;
+
+    let stored = query_as::<_, StoredNote>("SELECT * FROM notes WHERE user_id = ? AND tab_id = ?")
+        .bind(session.user.id)
+        .bind(tab_id)
+        .fetch_all(&mut *tx)
+        .await
+        .map_err(|e| {
+            error!("Failed to fetch deleted notes after tab deletion for user '{}': {:#?}", session.user.name, e);
+            "Database error".to_string()
+        })?;
+
+    let dek = session.get_dek(&state.session)?;
+
+    let mut deleted_notes = HashMap::<i64, Note>::new();
+    for note in stored {
+        let title = String::from_utf8(decrypt(&dek, &note.title, "notes.title", session.user.id, note.id)?).map_err(|e| {
+            error!("Failed to parse note title during update: {:#?}", e);
+            "An error occurred".to_string()
+        })?;
+        let content = String::from_utf8(decrypt(&dek, &note.content, "notes.content", session.user.id, note.id)?).map_err(|e| {
+            error!("Failed to parse note content during update: {:#?}", e);
+            "An error occurred".to_string()
+        })?;
+
+        deleted_notes.insert(
+            note.id,
+            Note {
+                id: note.id,
+                user_id: note.user_id,
+                tab_id: note.tab_id,
+                order_id: note.order_id,
+                title,
+                content,
+                bg_color: note.bg_color
+            }
+        );
+    }
+
     let tab = query_as::<_, Tab>("DELETE FROM tabs WHERE user_id = ? AND id = ? RETURNING *")
         .bind(session.user.id)
         .bind(tab_id)
-        .fetch_one(&state.db)
+        .fetch_one(&mut *tx)
         .await
         .map_err(|e| {
             error!("Failed to delete tab with ID '{}' for user '{}': {:#?}", tab_id, session.user.name, e);
             "Database error".to_string()
         })?;
+
+    tx.commit().await.map_err(|e| {
+        error!("Failed to commit transaction: {:#?}", e);
+        "Database error".to_string()
+    })?;
+
+    state.session.cache.update_cache(&deleted_notes, &UpdateTask::Delete, "Note deletion failed after tab deletion");
 
     info!("User '{}' successfully deleted a tab at {}", session.user.name, create_timestamp());
 

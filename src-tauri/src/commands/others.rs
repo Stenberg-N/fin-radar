@@ -205,8 +205,7 @@ pub async fn reorder_array(
             );
         }
 
-        let key = format!("{}-notes", session.user.id);
-        state.session.cache.update_cache(&key, &notes, &UpdateTask::Update, "Failed to update note order IDs to cache during reorder");
+        state.session.cache.update_cache(&notes, &UpdateTask::Update, "Failed to update note order IDs to cache during reorder");
     }
 
     Ok(())

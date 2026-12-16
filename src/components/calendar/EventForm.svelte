@@ -321,7 +321,7 @@
               bind:value={form[key as FormKey]}
               bind:this={formInputRefs[i]}
               onkeydown={(e) => {
-                if (i === 1) handleKeyDownOnInput("date", e);
+                if (i === 1) { if (isCalendar) isCalendar = false; handleKeyDownOnInput("date", e); }
                 switch (e.key) {
                   case 'Escape': clearElementContent(e, key as FormKey);
                 }

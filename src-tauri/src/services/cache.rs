@@ -1,6 +1,6 @@
 use std::collections::{HashMap};
 use std::sync::{Arc, Mutex, MutexGuard};
-use log::warn;
+use log::{warn, info};
 
 use crate::models::{transaction::Transaction, calendar::CalendarEvent, note::Note};
 use crate::utils::time::create_timestamp;
@@ -22,6 +22,10 @@ pub(crate) trait AsCacheType<T> {
 
 pub(crate) trait AsCacheTypeMut<T> {
     fn as_type_mut(&mut self) -> Option<&mut T>;
+}
+
+pub(crate) trait Cacheable {
+    fn belongs_in(&self, key: &str) -> bool;
 }
 
 impl AsCacheType<Arc<HashMap<i64, Note>>> for CacheData {
@@ -99,6 +103,28 @@ impl From<Vec<CalendarEvent>> for CacheData {
     }
 }
 
+impl Cacheable for Transaction {
+    fn belongs_in(&self, key: &str) -> bool {
+        let year = &self.date[0..4];
+        let month = &self.date[5..7];
+        key == format!("{}-{}-{}-txs", self.user_id, year, month) || key == format!("{}-{}-txs", self.user_id, year)
+    }
+}
+
+impl Cacheable for Note {
+    fn belongs_in(&self, key: &str) -> bool {
+        key == format!("{}-notes", self.user_id)
+    }
+}
+
+impl Cacheable for CalendarEvent {
+    fn belongs_in(&self, key: &str) -> bool {
+        let year = &self.isodate[0..4];
+        let month = &self.isodate[5..7];
+        key == format!("{}-{}-{}-calevents", self.user_id, year, month)
+    }
+}
+
 pub(crate) struct Cache {
     cache: Mutex<HashMap<String, CacheData>>
 }
@@ -132,31 +158,34 @@ impl Cache {
         guard.insert(key, data);
     }
 
-    pub(crate) fn update_cache<T>(&self, key: &str, affected: &HashMap<i64, T>, todo: &UpdateTask, error_context: &str)
-    where 
+    pub(crate) fn update_cache<T>(
+        &self,
+        affected: &HashMap<i64, T>,
+        todo: &UpdateTask,
+        error_context: &str
+    )
+    where
         CacheData: AsCacheTypeMut<Arc<HashMap<i64, T>>>,
-        T: Clone,
+        T: Clone + Cacheable
     {
         let mut guard = self.lock(error_context);
-        match guard.get_mut(key).and_then(|data| data.as_type_mut()) {
-            Some(data) => {
-                let map = Arc::make_mut(data);
-                match todo {
-                    UpdateTask::Delete => {
-                        for id in affected.keys() {
-                            map.remove(id);
-                        }
-                    },
-                    UpdateTask::Update => {
-                        for (id, item) in affected.iter() {
-                            map.insert(*id, item.to_owned());
-                        }
-                    }
+        let mut inserted = false;
+
+        for (entry_key, entry) in guard.iter_mut() {
+            let Some(data) = entry.as_type_mut() else { continue };
+
+            for (id, item) in affected {
+                if matches!(todo, UpdateTask::Update) && item.belongs_in(entry_key) {
+                    Arc::make_mut(data).insert(*id, item.clone());
+                    inserted = true;
+                } else if data.contains_key(id) {
+                    Arc::make_mut(data).remove(id);
                 }
-            },
-            None => {
-                warn!("CACHE UPDATE FAILED ({}): No matching key or type mismatch: {}", create_timestamp(), key);
             }
+        }
+
+        if matches!(todo, UpdateTask::Update) && !inserted {
+            info!("CACHE UPDATE ({}): No cached entry matched the updated items", create_timestamp());
         }
     }
 
