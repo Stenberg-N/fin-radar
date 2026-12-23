@@ -520,6 +520,7 @@
         }
       }}
       overrideDataValues={i18n.t["calendar.scopes"] as string[]}
+      overrideWithCustomValue={(i18n.t["calendar.scopes"] as string[])[calendarScope === "full" ? 0 : 1]}
     />
     {#if currentView !== "calendar"}
       <ItemSelect
@@ -709,6 +710,13 @@
             color={color}
             calendarScope={calendarScope}
             currentWeek={currentWeek}
+            sortEvents={sortEvents}
+            setWeeklyScope={(week) => {
+              calendarScope = "weekly";
+              currentWeek = week;
+            }}
+            onMouseEnter={(e, content) => hover.enter(e, { element: content })}
+            onMouseLeave={(e) => hover.leave(e)}
           />
 
           {#if currentView !== "calendar" && $userPrefs.calendarPrefs.isInvisibleEventsList}

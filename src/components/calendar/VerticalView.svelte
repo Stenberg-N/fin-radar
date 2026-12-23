@@ -19,7 +19,11 @@
       text: string;
     };
     currentWeek: number;
+    sortEvents: (data: CalendarEventWithTag[]) => CalendarEventWithTag[];
     onSelect: (e: CalendarEventWithTag) => void;
+    setWeeklyScope: (week: number) => void;
+    onMouseEnter: (e: MouseEvent, content: string) => void;
+    onMouseLeave: (e: MouseEvent) => void;
   }
 
   let {
@@ -28,7 +32,11 @@
     parentWidth,
     color,
     currentWeek,
+    sortEvents,
     onSelect,
+    setWeeklyScope,
+    onMouseEnter,
+    onMouseLeave,
   }: Props = $props();
 
   const HOURS = $derived($userPrefs.mainPrefs.hourFormat === "12"
@@ -45,7 +53,7 @@
   );
   const contentColumns = $derived(columnHeaders.map((c, i) => ({
     column: c,
-    events: (calendarScope === "weekly"
+    events: sortEvents(calendarScope === "weekly"
       ? calendarEvents.filter((ce) => (new Date(ce.event.isodate).getDay() + 6) % 7 === i)
       : monthWeeks.get(i+1)?.flatMap((day) => calendarEvents.filter((ce) => ce.event.isodate === day.isodate)) ?? []
     ).filter((ce) => ce.event.start_time !== null || ce.event.end_time !== null)
@@ -65,9 +73,16 @@
   </div>
   {#each contentColumns as { column, events }, i (column)}
     <div class="event-column">
-      <div class="column-header flex column">
-        <p>{CURRENT_WEEK_DAYS ? CURRENT_WEEK_DAYS[i] : "-"}</p>
-        <p>{column}</p>
+      <div
+        role="none"
+        class="column-header flex column"
+        class:full={calendarScope === "full"}
+        onclick={() => calendarScope === "full" && setWeeklyScope(i+1)}
+      >
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+        <p onclick={(e) => e.stopPropagation()}>{CURRENT_WEEK_DAYS ? CURRENT_WEEK_DAYS[i] : "-"}</p>
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+        <p onclick={(e) => e.stopPropagation()}>{column}</p>
       </div>
       {#each HOURS as _, hour (hour)}
         {@const hourEvents = events.filter((ce) => Math.floor((ce.event.start_time ?? 0) / 3600) === hour)}
@@ -90,7 +105,12 @@
                 }
               }}
             >
-              <p>{ce?.event.title}</p>
+              <p
+                onmouseenter={(e) => onMouseEnter(e, ce.event.title)}
+                onmouseleave={(e) => onMouseLeave(e)}
+              >
+                {ce?.event.title}
+              </p>
               <p class="flex">
                 <span class="span-icon img-small" style="mask-image: url('/calendar.svg');"></span>
                 {ce?.event.isodate}
@@ -163,9 +183,19 @@
       z-index: 1;
       border-bottom: 1px solid var(--outline-color2);
 
-      > p:first-of-type {
-        font-size: 0.75rem;
-        line-height: normal;
+      &.full:hover {
+        cursor: pointer;
+        background-color: var(--color-secondary2);
+      }
+
+      > p {
+        margin: 0 0.25rem;
+        cursor: text;
+      
+        &:first-of-type {
+          font-size: 0.75rem;
+          line-height: normal;
+        }
       }
     }
 
@@ -173,6 +203,7 @@
       grid-row: 1 / span 25;
       display: grid;
       grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
 
       &:not(:last-of-type) {
         border-right: 1px solid var(--outline-color2);
@@ -200,6 +231,14 @@
         p {
           justify-content: flex-start;
           gap: 0.5rem;
+
+          &:first-of-type {
+            margin-bottom: 0.25rem;
+            font-weight: bold;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+          }
         }
 
         &:hover {

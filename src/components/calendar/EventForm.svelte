@@ -130,7 +130,7 @@
 
     const input = target as HTMLInputElement;
     if (input.value.length >= 2) {
-      const nextInput = input.parentElement?.lastChild as HTMLInputElement;
+      const nextInput = input.parentElement?.lastElementChild as HTMLInputElement;
       if (nextInput) nextInput.focus();
     }
   };
