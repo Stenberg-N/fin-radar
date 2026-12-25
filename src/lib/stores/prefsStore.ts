@@ -1,7 +1,7 @@
 import { Store, load } from "@tauri-apps/plugin-store";
 import { get, writable } from "svelte/store";
 
-import { user } from "../user";
+import { user } from "../services/user";
 import { sendAlert } from "../classes/alertStore.svelte";
 import { i18n, type Language } from "../i18n/i18n.svelte";
 

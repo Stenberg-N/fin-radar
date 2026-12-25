@@ -2,14 +2,14 @@ import { writable, get } from "svelte/store";
 import { invoke } from "@tauri-apps/api/core";
 import { goto } from "$app/navigation";
 
-import { clearAlerts, sendAlert } from "./classes/alertStore.svelte";
-import type { SafeUser, ExpiresIn } from "./types";
-import { resetViewStates, setViewState } from "./utils/viewStore";
+import { clearAlerts, sendAlert } from "../classes/alertStore.svelte";
+import type { SafeUser, ExpiresIn } from "../types";
+import { resetViewStates, setViewState } from "../stores/viewStore";
 import { clearTransactions, initTransactionsFeed } from "./transactions.svelte";
 import { stopTimerBatchFlush, startTimerBatchFlush, clearTimers, getTimers } from "./timers";
 import { clearNotes, clearTabs, stopNoteBatchFlush } from "./notes";
-import { clearUserPrefs, ensureUserPrefsLoaded, resetUserPrefsState } from "./utils/prefsStore";
-import { i18n } from "./i18n/i18n.svelte";
+import { clearUserPrefs, ensureUserPrefsLoaded, resetUserPrefsState } from "../stores/prefsStore";
+import { i18n } from "../i18n/i18n.svelte";
 
 const savedUser = sessionStorage.getItem('user');
 const initialUser = savedUser ? JSON.parse(savedUser) : null;

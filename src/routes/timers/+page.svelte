@@ -3,11 +3,11 @@
   import { cubicInOut } from "svelte/easing";
   import { beforeNavigate, goto } from "$app/navigation";
 
-  import { timers, createTimer, deleteTimer, checkTimerRuntimes, timerRuntimes, isAutoRun, toggleAutoRun, isTimerUpdateBatchOngoing } from "#lib/timers.ts";
+  import { timers, createTimer, deleteTimer, checkTimerRuntimes, timerRuntimes, isAutoRun, toggleAutoRun, isTimerUpdateBatchOngoing } from "#lib/services/timers.ts";
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
   import { sendAlert } from "#lib/classes/alertStore.svelte.ts";
-  import { handleAutoScroll, handleHorizontalScroll } from "#lib/utils/actions.svelte.ts";
-  import { handlePointerDown, handlePointerMove, handlePointerUp } from "#lib/utils/dragAndDrop.ts";
+  import { handleAutoScroll, handleHorizontalScroll } from "#lib/actions/actions.svelte.ts";
+  import { handlePointerDown, handlePointerMove, handlePointerUp } from "#lib/features/dragAndDrop.ts";
 
   import TimerComponent from "../../components/timers/Timer.svelte";
   import ToggleSwitch from "../../components/elements/ToggleSwitch.svelte";

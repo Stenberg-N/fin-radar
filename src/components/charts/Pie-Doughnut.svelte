@@ -5,7 +5,7 @@
   import { i18n } from '#lib/i18n/i18n.svelte.ts';
   import type { Transaction } from '#lib/types.ts';
   import { handleDate } from '#lib/utils/helpers.svelte.ts';
-  import { transactionCategoryTags } from '#lib/transactions.svelte.ts';
+  import { transactionCategoryTags } from '#lib/services/transactions.svelte.ts';
 
   interface Props {
     /** An array of transactions to render the chart with. */

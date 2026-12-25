@@ -4,8 +4,8 @@
   import { untrack } from "svelte";
 
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
-  import { handleClickOutside } from "#lib/utils/actions.svelte.ts";
-  import { calendarDays, calendarDate } from "#lib/calendar.ts";
+  import { handleClickOutside } from "#lib/actions/actions.svelte.ts";
+  import { calendarDays, calendarDate } from "#lib/services/calendar.ts";
   import { formatMonthYear, toIsoDate, toYearMonth } from "#lib/utils/helpers.svelte.ts";
 
   interface Props {

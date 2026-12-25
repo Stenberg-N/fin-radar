@@ -13,18 +13,18 @@
 
   import type { ExpiresIn } from "#lib/types.ts";
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
-  import { logout, user, updateSession } from "#lib/user.ts";
+  import { logout, user, updateSession } from "#lib/services/user.ts";
   import { sendAlert, alerts } from "#lib/classes/alertStore.svelte.ts";
-  import { setViewState, viewStore } from "#lib/utils/viewStore.ts";
-  import { isNoteUpdateBatchOngoing } from "#lib/notes.ts";
-  import { createTimer, getTimers, timers, startTimerBatchFlush, isAutoRun, toggleAutoRun, checkTimerRuntimes, timerRuntimes, isTimerUpdateBatchOngoing } from "#lib/timers.ts";
-  import { handleHorizontalScroll, handleAutoScroll, moveGutter } from "#lib/utils/actions.svelte.ts";
+  import { setViewState, viewStore } from "#lib/stores/viewStore.ts";
+  import { isNoteUpdateBatchOngoing } from "#lib/services/notes.ts";
+  import { createTimer, getTimers, timers, startTimerBatchFlush, isAutoRun, toggleAutoRun, checkTimerRuntimes, timerRuntimes, isTimerUpdateBatchOngoing } from "#lib/services/timers.ts";
+  import { handleHorizontalScroll, handleAutoScroll, moveGutter } from "#lib/actions/actions.svelte.ts";
   import { HoverTitle } from "#lib/classes/hoverTitle.svelte.ts";
   import { Gutter } from "#lib/classes/gutter.svelte.ts";
-  import { handlePointerDown, handlePointerMove, handlePointerUp } from "#lib/utils/dragAndDrop.ts";
-  import { handleCursorPositionUpdate, viewport } from "#lib/utils/viewport.ts";
-  import { ensureUserPrefsLoaded, resetGutter, updateUserPrefs, userPrefs } from "#lib/utils/prefsStore.ts";
-  import { initTransactionsFeed } from "#lib/transactions.svelte.ts";
+  import { handlePointerDown, handlePointerMove, handlePointerUp } from "#lib/features/dragAndDrop.ts";
+  import { handleCursorPositionUpdate, viewport } from "#lib/stores/viewport.ts";
+  import { ensureUserPrefsLoaded, resetGutter, updateUserPrefs, userPrefs } from "#lib/stores/prefsStore.ts";
+  import { initTransactionsFeed } from "#lib/services/transactions.svelte.ts";
 
   import "../styles.css";
   import AuthScreen from "../components/auth-user/AuthScreen.svelte";

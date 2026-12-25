@@ -1,9 +1,9 @@
 import { writable, get } from "svelte/store";
 import { invoke } from "@tauri-apps/api/core";
 
-import { i18n } from "./i18n/i18n.svelte";
-import type { Timer } from "./types";
-import { sendAlert } from "./classes/alertStore.svelte";
+import { i18n } from "../i18n/i18n.svelte";
+import type { Timer } from "../types";
+import { sendAlert } from "../classes/alertStore.svelte";
 
 interface TimerRuntimeState {
   isRunning: boolean;

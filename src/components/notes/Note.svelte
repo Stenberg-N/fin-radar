@@ -10,9 +10,9 @@
 
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
   import { sendAlert } from "#lib/classes/alertStore.svelte.ts";
-  import { deleteNote, isNoteUpdateBatchOngoing, queueNoteUpdate } from "#lib/notes.ts";
+  import { deleteNote, isNoteUpdateBatchOngoing, queueNoteUpdate } from "#lib/services/notes.ts";
   import type { Note } from "#lib/types.ts";
-  import { handlePointerDown, handlePointerMove } from "#lib/utils/dragAndDrop.ts";
+  import { handlePointerDown, handlePointerMove } from "#lib/features/dragAndDrop.ts";
 
   import ModalWrapper from "../ModalWrapper.svelte";
   import List from "../List.svelte";

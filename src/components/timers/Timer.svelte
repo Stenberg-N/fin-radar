@@ -2,11 +2,11 @@
   import { beforeNavigate, goto } from "$app/navigation";
   import { untrack } from "svelte";
 
-  import { deleteTimer, timerRuntimes, queueTimerUpdate, startTimerCountdown, stopTimerCountdown, isTimerUpdateBatchOngoing } from "#lib/timers.ts";
+  import { deleteTimer, timerRuntimes, queueTimerUpdate, startTimerCountdown, stopTimerCountdown, isTimerUpdateBatchOngoing } from "#lib/services/timers.ts";
   import type { Timer } from "#lib/types.ts";
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
   import { sendAlert } from "#lib/classes/alertStore.svelte.ts";
-  import { handleClickOutside } from "#lib/utils/actions.svelte.ts";
+  import { handleClickOutside } from "#lib/actions/actions.svelte.ts";
 
   interface Props {
     timer: Timer;

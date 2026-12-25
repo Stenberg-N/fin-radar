@@ -1,26 +1,48 @@
 import { get, writable, type Writable } from "svelte/store";
 import { invoke } from "@tauri-apps/api/core";
+import { page } from "$app/state";
 
 import { type Timer, type Note, type Tab } from "../types";
-import { checkTimerRuntimes } from "../timers";
+import { checkTimerRuntimes } from "../services/timers";
 import { sendAlert } from "../classes/alertStore.svelte";
 
+/**
+ * 
+ * 
+ * 
+ * 
+ * 
+ * 
+ * 
+ * TODO!
+ * 
+ * REDO/REFACTOR THIS DRAG AND DROP MODULE COMPLETELY!
+ * UNIFY IT WITH THE CALENDAR DRAG AND DROP!
+ * 
+ * 
+ * 
+ * 
+ * 
+ * 
+ * 
+ */
+
 type DragEndOptions = {
-  array: Writable<Timer[]>,
-  arrayType: "timers",
-  idx: number,
-  dragIndex: number | null,
+  array: Writable<Timer[]>;
+  arrayType: "timers";
+  idx: number;
+  dragIndex: number | null;
 } | {
-  array: Writable<Tab[]>,
-  arrayType: "tabs",
-  idx: number,
-  dragIndex: number | null,
+  array: Writable<Tab[]>;
+  arrayType: "tabs";
+  idx: number;
+  dragIndex: number | null;
 } | {
-  array: Writable<Note[]>,
-  arrayType: "notes",
-  idx: number,
-  dragIndex: number | null,
-  currentTabId: number | null,
+  array: Writable<Note[]>;
+  arrayType: "notes";
+  idx: number;
+  dragIndex: number | null;
+  currentTabId: number | null;
 };
 
 export const isDragging = writable<boolean>(false);
@@ -165,7 +187,7 @@ const removeGhost = () => {
 };
 
 export const handlePointerDown = (e: PointerEvent, idx: number): { dragIndex: number | null } | void => {
-  if (checkTimerRuntimes()) return;
+  if (page.url.pathname === "/timers" && checkTimerRuntimes()) return;
   document.querySelectorAll(".drag-ghost").forEach(el => el.remove());
 
   const target = e.currentTarget as HTMLElement;
@@ -189,7 +211,7 @@ export const handlePointerDown = (e: PointerEvent, idx: number): { dragIndex: nu
 export const handlePointerMove = (
   e: PointerEvent,
   dragIndex: number | null,
-  view: "timers" | "notes" | "tabs"
+  view: DragEndOptions["arrayType"],
 ): { dragIndex: number | null } | void => {
   if (!get(isDragging)) return;
 

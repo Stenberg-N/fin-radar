@@ -1,8 +1,8 @@
 import { get } from "svelte/store";
 import { getContext } from "svelte";
 
-import { isDragging } from "./dragAndDrop";
-import { viewport } from "./viewport";
+import { isDragging } from "../features/dragAndDrop";
+import { viewport } from "../stores/viewport";
 
 export const handleClickOutside = (
   node: HTMLElement,

@@ -7,13 +7,13 @@
   import { beforeNavigate, goto, onNavigate } from "$app/navigation";
 
   import { sendAlert } from "#lib/classes/alertStore.svelte.ts";
-  import { transactions, deleteTransaction, updateTransaction, getTransactions } from "#lib/transactions.svelte.ts";
+  import { transactions, deleteTransaction, updateTransaction, getTransactions } from "#lib/services/transactions.svelte.ts";
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
   import type { Transaction } from "#lib/types.ts";
   import { alertBeforeProceeding, formatMonthYear, toYearMonth } from "#lib/utils/helpers.svelte.ts";
   import { HoverTitle } from "#lib/classes/hoverTitle.svelte.ts";
-  import { userPrefs } from "#lib/utils/prefsStore.ts";
-  import { calendarDate } from "#lib/calendar.ts";
+  import { userPrefs } from "#lib/stores/prefsStore.ts";
+  import { calendarDate } from "#lib/services/calendar.ts";
 
   import AddTransactionForm from "../../components/transactions/AddTransactionForm.svelte";
   import StatisticsModal from "../../components/transactions/StatisticsModal.svelte";

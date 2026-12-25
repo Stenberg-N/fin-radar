@@ -4,8 +4,8 @@
 
   import { sendAlert } from "#lib/classes/alertStore.svelte.ts";
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
-  import { createUser } from "#lib/user.ts";
-  import { togglePasswordVisibility } from "#lib/user.ts";
+  import { createUser } from "#lib/services/user.ts";
+  import { togglePasswordVisibility } from "#lib/services/user.ts";
   import { HoverTitle } from "#lib/classes/hoverTitle.svelte.ts";
 
   import ModalWrapper from "../ModalWrapper.svelte";

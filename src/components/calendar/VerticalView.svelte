@@ -3,9 +3,9 @@
   import { cubicInOut } from "svelte/easing";
 
   import type { CalendarEventWithTag, CalendarScope } from "#lib/types.ts";
-  import { userPrefs } from "#lib/utils/prefsStore.ts";
+  import { userPrefs } from "#lib/stores/prefsStore.ts";
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
-  import { monthWeeks } from "#lib/calendar.ts";
+  import { monthWeeks } from "#lib/services/calendar.ts";
   import { formatDate, getISOWeek, secondsToHourMinutes } from "#lib/utils/helpers.svelte.ts";
 
   interface Props {

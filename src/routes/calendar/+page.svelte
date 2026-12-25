@@ -5,14 +5,14 @@
   import { onNavigate } from "$app/navigation";
   import { SvelteSet } from "svelte/reactivity";
 
-  import { calendarDays, calendarDate, getCalendarEvents, calendarEvents, deleteCalendarEvent, getCalendarTags, monthWeeks, calendarTags } from "#lib/calendar.ts";
+  import { calendarDays, calendarDate, getCalendarEvents, calendarEvents, deleteCalendarEvent, getCalendarTags, monthWeeks, calendarTags } from "#lib/services/calendar.ts";
   import { sendAlert } from "#lib/classes/alertStore.svelte.ts";
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
   import type { CalendarDay, CalendarEvent, CalendarEventWithTag, CalendarTag, CalendarScope } from "#lib/types.ts";
-  import { moveGutter, handleHorizontalScroll } from "#lib/utils/actions.svelte.ts";
+  import { moveGutter, handleHorizontalScroll } from "#lib/actions/actions.svelte.ts";
   import { Gutter } from "#lib/classes/gutter.svelte.ts";
   import { HoverTitle } from "#lib/classes/hoverTitle.svelte.ts";
-  import { resetGutter, updateUserPrefs, userPrefs } from "#lib/utils/prefsStore.ts";
+  import { resetGutter, updateUserPrefs, userPrefs } from "#lib/stores/prefsStore.ts";
   import { formatMonthYear, toIsoDate, toYearMonth, alertBeforeProceeding, secondsToHourMinutes } from "#lib/utils/helpers.svelte.ts";
 
   import EventForm from "../../components/calendar/EventForm.svelte";

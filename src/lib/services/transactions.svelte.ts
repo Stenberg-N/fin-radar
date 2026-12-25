@@ -2,11 +2,11 @@ import { writable } from "svelte/store";
 import { invoke } from "@tauri-apps/api/core";
 import { SvelteSet } from "svelte/reactivity";
 
-import type { Transaction } from "./types";
-import { type Language, i18n } from "./i18n/i18n.svelte";
+import type { Transaction } from "../types";
+import { type Language, i18n } from "../i18n/i18n.svelte";
 import { waitForUser } from "./user";
-import { sendAlert } from "./classes/alertStore.svelte";
-import { toYearMonth } from "./utils/helpers.svelte";
+import { sendAlert } from "../classes/alertStore.svelte";
+import { toYearMonth } from "../utils/helpers.svelte";
 
 export const transactionCategoryTags = [
   "rent", "taxes", "groceries", "utilities", "transportation", "travel", "entertainment", "healthcare", "insurance", "subscription", "education", "other",

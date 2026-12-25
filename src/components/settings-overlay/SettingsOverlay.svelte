@@ -2,9 +2,9 @@
   import { fade, slide } from "svelte/transition";
   import { cubicInOut } from "svelte/easing";
 
-  import { setViewState } from "#lib/utils/viewStore.ts";
-  import { userPrefs, updateUserPrefs, resetGutter } from "#lib/utils/prefsStore.ts";
-  import { moveGutter } from "#lib/utils/actions.svelte.ts";
+  import { setViewState } from "#lib/stores/viewStore.ts";
+  import { userPrefs, updateUserPrefs, resetGutter } from "#lib/stores/prefsStore.ts";
+  import { moveGutter } from "#lib/actions/actions.svelte.ts";
   import { HoverTitle } from "#lib/classes/hoverTitle.svelte.ts";
   import { Gutter } from "#lib/classes/gutter.svelte.ts";
   import { i18n } from "#lib/i18n/i18n.svelte.ts";

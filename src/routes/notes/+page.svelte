@@ -8,13 +8,13 @@
 
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
   import type { Note, EditorState, FocusedNoteControls } from "#lib/types.ts";
-  import { createNote, createTab, getNotes, getTabs, notes, tabs, updateTab, deleteTab, stopNoteBatchFlush, startNoteBatchFlush, isNoteUpdateBatchOngoing, queueNoteUpdate } from "#lib/notes.ts";
+  import { createNote, createTab, getNotes, getTabs, notes, tabs, updateTab, deleteTab, stopNoteBatchFlush, startNoteBatchFlush, isNoteUpdateBatchOngoing, queueNoteUpdate } from "#lib/services/notes.ts";
   import { sendAlert } from "#lib/classes/alertStore.svelte.ts";
-  import { handleAutoScroll, handleHorizontalScroll } from "#lib/utils/actions.svelte.ts";
+  import { handleAutoScroll, handleHorizontalScroll } from "#lib/actions/actions.svelte.ts";
   import { HoverTitle } from "#lib/classes/hoverTitle.svelte.ts";
-  import { viewport } from "#lib/utils/viewport.ts";
-  import { handlePointerDown, handlePointerMove, handlePointerUp } from "#lib/utils/dragAndDrop.ts";
-  import { userPrefs, updateUserPrefs } from "#lib/utils/prefsStore.ts";
+  import { viewport } from "#lib/stores/viewport.ts";
+  import { handlePointerDown, handlePointerMove, handlePointerUp } from "#lib/features/dragAndDrop.ts";
+  import { userPrefs, updateUserPrefs } from "#lib/stores/prefsStore.ts";
 
   import NoteComponent from "../../components/notes/Note.svelte";
   import ContextMenu from "../../components/notes/ContextMenu.svelte";

@@ -3,7 +3,7 @@
   import { slide } from "svelte/transition";
 
   import { sendAlert } from "#lib/classes/alertStore.svelte.ts";
-  import { calendarTags, deleteCalendarTag, addCalendarTag } from "#lib/calendar.ts";
+  import { calendarTags, deleteCalendarTag, addCalendarTag } from "#lib/services/calendar.ts";
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
   import type { CalendarTag, CalendarEventForm } from "#lib/types.ts";
   import { HoverTitle } from "#lib/classes/hoverTitle.svelte.ts";

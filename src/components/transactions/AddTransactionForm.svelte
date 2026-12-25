@@ -1,10 +1,10 @@
 <script lang="ts">
   import { sendAlert } from "#lib/classes/alertStore.svelte.ts";
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
-  import { addTransaction, transactionCategoryTags } from "#lib/transactions.svelte.ts";
-  import { handleClickOutside } from "#lib/utils/actions.svelte.ts";
+  import { addTransaction, transactionCategoryTags } from "#lib/services/transactions.svelte.ts";
+  import { handleClickOutside } from "#lib/actions/actions.svelte.ts";
   import { handleKeyDownOnInput, handleNumberInput } from "#lib/utils/helpers.svelte.ts";
-  import { userPrefs } from "#lib/utils/prefsStore.ts";
+  import { userPrefs } from "#lib/stores/prefsStore.ts";
 
   import Calendar from "../Calendar.svelte";
   import ModalWrapper from "../ModalWrapper.svelte";

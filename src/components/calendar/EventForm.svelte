@@ -2,7 +2,7 @@
   import { beforeNavigate, goto } from "$app/navigation";
 
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
-  import { calendarDate, addCalendarEvent, updateCalendarEvent } from "#lib/calendar.ts";
+  import { calendarDate, addCalendarEvent, updateCalendarEvent } from "#lib/services/calendar.ts";
   import { sendAlert } from "#lib/classes/alertStore.svelte.ts";
   import { handleKeyDownOnInput } from "#lib/utils/helpers.svelte.ts";
   import { HoverTitle } from "#lib/classes/hoverTitle.svelte.ts";

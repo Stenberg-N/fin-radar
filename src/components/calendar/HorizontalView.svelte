@@ -3,10 +3,10 @@
   import { cubicInOut } from "svelte/easing";
 
   import type { CalendarEventWithTag } from "#lib/types.ts";
-  import { userPrefs } from "#lib/utils/prefsStore.ts";
+  import { userPrefs } from "#lib/stores/prefsStore.ts";
   import { HoverTitle } from "#lib/classes/hoverTitle.svelte.ts";
   import { alertBeforeProceeding } from "#lib/utils/helpers.svelte.ts";
-  import { handleHorizontalScroll } from "#lib/utils/actions.svelte.ts";
+  import { handleHorizontalScroll } from "#lib/actions/actions.svelte.ts";
 
   import ModalWrapper from "../ModalWrapper.svelte";
 

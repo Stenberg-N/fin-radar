@@ -2,11 +2,11 @@
   import { fly } from "svelte/transition";
   import { cubicInOut } from "svelte/easing";
 
-  import { getTransactions, transactions, getTransactionsByYear } from "#lib/transactions.svelte.ts";
+  import { getTransactions, transactions, getTransactionsByYear } from "#lib/services/transactions.svelte.ts";
   import { sendAlert } from "#lib/classes/alertStore.svelte.ts";
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
   import type { Transaction } from "#lib/types.ts";
-  import { viewport } from "#lib/utils/viewport.ts";
+  import { viewport } from "#lib/stores/viewport.ts";
   import { formatMonthYear, toYearMonth } from "#lib/utils/helpers.svelte.ts";
 
   import BarChart from "../../components/charts/Bar.svelte";

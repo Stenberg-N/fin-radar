@@ -2,10 +2,10 @@ import { get, writable } from "svelte/store";
 import { invoke } from "@tauri-apps/api/core";
 import { SvelteMap } from "svelte/reactivity";
 
-import type { CalendarEvent, CalendarDay, CalendarEventForm, CalendarEventWithTag, CalendarTag } from "./types";
-import { sendAlert } from "./classes/alertStore.svelte";
-import { toIsoDate, toYearMonth, getNextLastMonths } from "./utils/helpers.svelte";
-import { i18n } from "./i18n/i18n.svelte";
+import type { CalendarEvent, CalendarDay, CalendarEventForm, CalendarEventWithTag, CalendarTag } from "../types";
+import { sendAlert } from "../classes/alertStore.svelte";
+import { toIsoDate, toYearMonth, getNextLastMonths } from "../utils/helpers.svelte";
+import { i18n } from "../i18n/i18n.svelte";
 
 // Since the event form uses startTime and endTime split into hours and minutes, and Rust expects a single number for both of these, this data structure is used to sum the values up before sending them to Rust.
 type EventForm = {
