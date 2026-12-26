@@ -7,6 +7,7 @@
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
   import { monthWeeks } from "#lib/services/calendar.ts";
   import { formatDate, getISOWeek, secondsToHourMinutes } from "#lib/utils/helpers.svelte.ts";
+  import { getDragState, onPointerDown, onPointerMove, onPointerUp } from "#lib/features/calendarDnd.svelte.ts";
 
   interface Props {
     calendarEvents: CalendarEventWithTag[];
@@ -58,6 +59,8 @@
       : monthWeeks.get(i+1)?.flatMap((day) => calendarEvents.filter((ce) => ce.event.isodate === day.isodate)) ?? []
     ).filter((ce) => ce.event.start_time !== null || ce.event.end_time !== null)
   })));
+
+  let dndIndex = $state<number | null>(null);
 </script>
 
 <div
@@ -72,7 +75,11 @@
     {/each}
   </div>
   {#each contentColumns as { column, events }, i (column)}
-    <div class="event-column">
+    <div class="event-column" data-index={i}>
+      {#if dndIndex === i}
+        <div class="drag-hovered-column-bg"></div>
+      {/if}
+
       <div
         role="none"
         class="column-header flex column"
@@ -98,11 +105,17 @@
               style:--outline={color.outline}
               style:--hovered={color.hovered}
               style:--text={color.text}
-              onclick={() => onSelect(ce)}
+              onclick={() => getDragState() ? {} : onSelect(ce)}
               onkeydown={(e) => {
                 switch (e.key) {
                   case "Enter": onSelect(ce); break;
                 }
+              }}
+              onpointerdown={(e) => onPointerDown(e, ce, calendarScope)}
+              onpointermove={(e) => dndIndex = onPointerMove(e)}
+              onpointerup={() => {
+                onPointerUp(monthWeeks.get(currentWeek)?.map((day) => day)[dndIndex ?? i].isodate, dndIndex, i);
+                dndIndex = null;
               }}
             >
               <p
@@ -200,10 +213,18 @@
     }
 
     .event-column {
+      position: relative;
       grid-row: 1 / span 25;
       display: grid;
       grid-template-rows: subgrid;
       grid-template-columns: minmax(0, 1fr);
+
+      .drag-hovered-column-bg {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-color: var(--hover-color-transparent-dimmed);
+      }
 
       &:not(:last-of-type) {
         border-right: 1px solid var(--outline-color2);
@@ -227,6 +248,7 @@
         outline: 1px solid var(--outline);
         color: var(--text);
         border-radius: 0.25rem;
+        user-select: none;
 
         p {
           justify-content: flex-start;
