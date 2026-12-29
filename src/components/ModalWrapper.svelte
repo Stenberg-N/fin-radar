@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { getContext, onDestroy, onMount, type Snippet } from "svelte";
+  import { onDestroy, onMount, type Snippet } from "svelte";
   import { fade, fly, slide, type TransitionConfig } from "svelte/transition";
   import { cubicInOut, cubicIn, cubicOut } from "svelte/easing";
 
+  import { MENUBAR_HEIGHT } from "#lib/stores/menubar.ts";
   import { viewport } from "#lib/stores/viewport.ts";
   import { dragElement, draggedElement, handleClickOutside, portalElement } from "#lib/actions/actions.svelte.ts";
 
@@ -146,7 +147,6 @@
   } = $derived(position);
 
   const portal = $derived(usePortal ? portalElement : (() => {}));
-  const MENUBAR_HEIGHT: number = getContext('MENUBAR_HEIGHT');
 
   const dragHandleColors = {
     darker: {

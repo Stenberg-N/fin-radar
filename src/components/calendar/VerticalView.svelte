@@ -61,6 +61,7 @@
   })));
 
   let dndIndex = $state<number | null>(null);
+  let eventRefs = $state<(HTMLElement | null)[]>([]);
 </script>
 
 <div
@@ -94,10 +95,11 @@
       {#each HOURS as _, hour (hour)}
         {@const hourEvents = events.filter((ce) => Math.floor((ce.event.start_time ?? 0) / 3600) === hour)}
         <div class="hour-content flex column" style="grid-row: {hour + 2};">
-          {#each hourEvents as ce}
+          {#each hourEvents as ce, idx (ce.event.id)}
             {@const startTime = ce.event.start_time !== null ? secondsToHourMinutes(ce.event.start_time) : null}
             {@const endTime = ce.event.end_time !== null ? secondsToHourMinutes(ce.event.end_time) : null}
             <div
+              bind:this={eventRefs[idx]}
               role="button"
               tabindex="0"
               class="event"
@@ -111,7 +113,7 @@
                   case "Enter": onSelect(ce); break;
                 }
               }}
-              onpointerdown={(e) => onPointerDown(e, ce, calendarScope)}
+              onpointerdown={(e) => onPointerDown(e, eventRefs[idx], ce, calendarScope)}
               onpointermove={(e) => dndIndex = onPointerMove(e)}
               onpointerup={() => {
                 onPointerUp(monthWeeks.get(currentWeek)?.map((day) => day)[dndIndex ?? i].isodate, dndIndex, i);

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { cubicInOut } from "svelte/easing";
   import { fly } from "svelte/transition";
-  import { getContext } from "svelte";
 
+  import { MENUBAR_HEIGHT } from "#lib/stores/menubar.ts";
   import { Alert } from "#lib/classes/alertStore.svelte.ts";
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
 
@@ -19,7 +19,6 @@
     getItem,
   }: Props = $props();
 
-  const MENUBAR_HEIGHT: number = getContext('MENUBAR_HEIGHT');
   let alertEl: HTMLDivElement | null = null;
 
   $effect(() => {

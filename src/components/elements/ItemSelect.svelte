@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { untrack, getContext } from "svelte";
+  import { untrack } from "svelte";
 
+  import { MENUBAR_HEIGHT } from "#lib/stores/menubar.ts";
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
   import { userPrefs } from "#lib/stores/prefsStore.ts";
   import { viewStore } from "#lib/stores/viewStore.ts";
@@ -94,7 +95,6 @@
     usePortal: rawPosition?.usePortal ?? false,
   });
 
-  const MENUBAR_HEIGHT: number = getContext('MENUBAR_HEIGHT');
   let rect: DOMRect | null = null;
   let selectEl = $state<HTMLButtonElement | null>(null);
   let areOptionsVisible = $state<boolean>(false);

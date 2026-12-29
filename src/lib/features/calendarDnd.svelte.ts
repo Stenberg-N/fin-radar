@@ -1,5 +1,6 @@
 import { updateCalendarEvent } from "#lib/services/calendar.ts";
 import type { CalendarEventForm, CalendarEventWithTag, CalendarScope } from "#lib/types.ts";
+import { moveGhost, removeGhost, spawnGhost } from "./dndGhost.svelte";
 
 //
 //
@@ -21,32 +22,35 @@ import type { CalendarEventForm, CalendarEventWithTag, CalendarScope } from "#li
 
 let draggedEvent: CalendarEventWithTag | null = null;
 let form: CalendarEventForm | null = null;
-let cursorPos: { x: number, y: number } = { x: 0, y: 0 };
+let initialPos: { x: number, y: number } = { x: 0, y: 0 };
+let latestPos: { x: number, y: number } = { x: 0, y: 0 };
 let isDragged = $state<boolean>(false);
+let dragRaf: number | null = null;
 
 export const getDragState = () => isDragged;
 
-export const onPointerDown = (e: PointerEvent, ev: CalendarEventWithTag, calendarScope: CalendarScope): void => {
+export const onPointerDown = (e: PointerEvent, element: HTMLElement | null, ev: CalendarEventWithTag, calendarScope: CalendarScope): void => {
   if (calendarScope !== "weekly") return;
+  if (!element) return;
 
-  const target = e.target;
-  if (!target) return;
-
-  (target as HTMLElement).setPointerCapture(e.pointerId);
+  element.setPointerCapture(e.pointerId);
   draggedEvent = ev;
   isDragged = false;
-  cursorPos.x = e.clientX;
-  cursorPos.y = e.clientY;
+  initialPos = { x: e.clientX, y: e.clientY };
+  spawnGhost(element);
 };
 
 export const onPointerMove = (e: PointerEvent): number | null => {
   if (!draggedEvent) return null;
 
-  isDragged = Math.abs(e.clientX - cursorPos.x) > 4 || Math.abs(e.clientY - cursorPos.y) > 4;
+  isDragged = !isDragged ? (Math.abs(e.clientX - initialPos.x) > 4 || Math.abs(e.clientY - initialPos.y) > 4) : true;
   if (!isDragged) return null;
 
   const column = document.elementsFromPoint(e.clientX, e.clientY).find((el) => el.classList.contains("event-column"));
   if (!column) return null;
+
+  latestPos = { x: e.clientX, y: e.clientY };
+  if (!dragRaf) dragRaf = requestAnimationFrame(() => dragRaf = moveGhost(latestPos));
 
   return Number((column as HTMLElement).dataset.index);
 };
@@ -55,6 +59,8 @@ export const onPointerUp = async (isodate: string | undefined, dndIndex: number 
   if (!draggedEvent || !isodate) return;
   if (!dndIndex || dndIndex === idx) {
     draggedEvent = null;
+    removeGhost();
+    dragRaf = null;
     return;
   }
 
@@ -71,4 +77,6 @@ export const onPointerUp = async (isodate: string | undefined, dndIndex: number 
 
   await updateCalendarEvent(form, draggedEvent);
   form = draggedEvent = null;
+  removeGhost();
+  dragRaf = null;
 };

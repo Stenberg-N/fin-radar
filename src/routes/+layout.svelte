@@ -25,6 +25,7 @@
   import { handleCursorPositionUpdate, viewport } from "#lib/stores/viewport.ts";
   import { ensureUserPrefsLoaded, resetGutter, updateUserPrefs, userPrefs } from "#lib/stores/prefsStore.ts";
   import { initTransactionsFeed } from "#lib/services/transactions.svelte.ts";
+  import { MENUBAR_HEIGHT } from "#lib/stores/menubar.ts";
 
   import "../styles.css";
   import AuthScreen from "../components/auth-user/AuthScreen.svelte";
@@ -41,7 +42,6 @@
 
   let { children } = $props();
   const APP_WINDOW = getCurrentWindow();
-  const MENUBAR_HEIGHT = 48;
 
   let areTimersLoaded = false;
   let arePrefsLoaded = false;
@@ -263,7 +263,6 @@
   \***********************************************************************************************************************************/
   const getIgnoredElements = () => [alertsContainer, timersCloseBtn, timersModal, ...menuBarButtonRefs];
   setContext('ignoredElements', getIgnoredElements);
-  setContext('MENUBAR_HEIGHT', MENUBAR_HEIGHT);
 
   /***********************************************************************************************************************************/
   
