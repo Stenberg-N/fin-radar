@@ -5,6 +5,7 @@ import { page } from "$app/state";
 import { type Timer, type Note, type Tab } from "../types";
 import { checkTimerRuntimes } from "../services/timers";
 import { sendAlert } from "../classes/alertStore.svelte";
+import { moveGhost, removeGhost, spawnGhost } from "./dndGhost.svelte";
 
 /**
  * 
@@ -47,11 +48,8 @@ type DragEndOptions = {
 
 export const isDragging = writable<boolean>(false);
 
-let ghostEl: HTMLElement | null = null;
-let lastMoveTime = 0;
 let raf: number | null = null;
-let latestX = 0;
-let latestY = 0;
+let latestPos = { x: 0, y: 0 };
 
 const handleArraySave = async <T extends Timer | Note | Tab>(array: Writable<T[]>, arrayType: "timers" | "notes" | "tabs") => {
   if (!arrayType) return;
@@ -130,62 +128,6 @@ const handleDragEnd = (options: DragEndOptions) => {
   return { dragIndex: null };
 };
 
-const showGhost = (card: HTMLElement) => {
-  document.querySelectorAll(".drag-ghost").forEach(el => el.remove());
-
-  ghostEl = card.cloneNode(true) as HTMLElement;
-  ghostEl.classList.add("drag-ghost"); // Used to find and make sure the element is killed.
-  Object.assign(ghostEl.style, {
-    position: "fixed",
-    pointerEvents: "none",
-    zIndex: "1000",
-    top: "-9999px",
-    left: "-9999px",
-    width: `${card.offsetWidth}px`,
-    maxHeight: "350px",
-    height: ghostEl.classList.contains("note-container") ? "350px" : "fit-content",
-    opacity: "0",
-    transform: "rotate(0deg) scale(1)",
-    boxShadow: "0 4px 8px rgba(0, 0, 0, 0.8)",
-    transition: "transform 0.15s, box-shadow 0.15s, opacity 0.15s",
-  });
-  document.body.appendChild(ghostEl);
-
-  if (!ghostEl) return;
-  ghostEl.style.transform = 'rotate(3deg) scale(0.8)';
-  ghostEl.style.boxShadow = '0 8px 16px rgba(0, 0, 0, 0.8)';
-  ghostEl.style.opacity = '1';
-  if (ghostEl.classList.contains("notes-tab-outer-container") && ghostEl.style.backgroundColor === "transparent") ghostEl.style.backgroundColor = '#1c1c1c';
-  if (ghostEl.children.item(1)?.classList.contains("button-primary")) {
-    ghostEl.style.height = '36px';
-    ghostEl.style.outline = 'none';
-    const tab = ghostEl.children.item(1) as HTMLButtonElement;
-    tab.style.height = '100%';
-    tab.style.width = '100%';
-    tab.style.whiteSpace = 'nowrap';
-    tab.style.overflow = 'hidden';
-    tab.style.justifyContent = 'left';
-  }
-};
-
-const moveGhost = () => {
-  if (!ghostEl) return;
-  raf = null;
-
-  ghostEl.style.left = `${latestX - ghostEl.offsetWidth / 2}px`;
-  ghostEl.style.top = `${latestY - 20}px`;
-};
-
-const removeGhost = () => {
-  if (!ghostEl) return;
-  raf = null;
-
-  ghostEl.style.transform = 'rotate(0deg) scale(1)';
-  ghostEl.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.8)';
-  ghostEl.style.opacity = '0';
-  ghostEl.addEventListener('transitionend', () => { ghostEl?.remove(); ghostEl = null; }, { once: true });
-};
-
 export const handlePointerDown = (e: PointerEvent, idx: number): { dragIndex: number | null } | void => {
   if (page.url.pathname === "/timers" && checkTimerRuntimes()) return;
   document.querySelectorAll(".drag-ghost").forEach(el => el.remove());
@@ -204,7 +146,7 @@ export const handlePointerDown = (e: PointerEvent, idx: number): { dragIndex: nu
   target.setPointerCapture(e.pointerId);
   isDragging.update(() => true);
   const { dragIndex: newDragIndex } = handleDragStart(idx);
-  showGhost(parent);
+  spawnGhost(parent);
   return { dragIndex: newDragIndex };
 };
 
@@ -215,13 +157,8 @@ export const handlePointerMove = (
 ): { dragIndex: number | null } | void => {
   if (!get(isDragging)) return;
 
-  latestX = e.clientX;
-  latestY = e.clientY;
-  if (!raf) raf = requestAnimationFrame(moveGhost);
-
-  const now = Date.now();
-  if (now - lastMoveTime < 25) return;
-  lastMoveTime = now;
+  latestPos = { x: e.clientX, y: e.clientY };
+  if (!raf) raf = requestAnimationFrame(() => raf = moveGhost(latestPos));
 
   const els = document.elementsFromPoint(e.clientX, e.clientY);
   const card = els.find(el => el.classList.contains(view === "timers"
@@ -243,6 +180,7 @@ export const handlePointerUp = (options: DragEndOptions): { dragIndex: number | 
 
   isDragging.update(() => false);
   removeGhost();
+  raf = null;
   const { dragIndex: newDragIndex } = handleDragEnd(options);
   return { dragIndex: newDragIndex };
 };

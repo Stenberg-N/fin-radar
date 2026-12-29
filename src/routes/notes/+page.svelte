@@ -13,7 +13,7 @@
   import { handleAutoScroll, handleHorizontalScroll } from "#lib/actions/actions.svelte.ts";
   import { HoverTitle } from "#lib/classes/hoverTitle.svelte.ts";
   import { viewport } from "#lib/stores/viewport.ts";
-  import { handlePointerDown, handlePointerMove, handlePointerUp } from "#lib/features/dragAndDrop.ts";
+  import { handlePointerDown, handlePointerMove, handlePointerUp, isDragging } from "#lib/features/dragAndDrop.ts";
   import { userPrefs, updateUserPrefs } from "#lib/stores/prefsStore.ts";
 
   import NoteComponent from "../../components/notes/Note.svelte";
@@ -716,7 +716,7 @@
       {#each displayTabs as tab, i (tab.id)}
         <div
           class="notes-tab-outer-container flex row"
-          class:currentTab={tab.id === currentTabId}
+          class:currentTab={tab.id === currentTabId && !$isDragging}
           class:in-editmode={tab.id === editingTabId}
           class:hovered-over={tabDragIndex === i}
           class:disabled={isDeleteModalVisible}
@@ -777,6 +777,7 @@
 
   .toolbar-toggle {
     position: fixed;
+    z-index: 1;
     padding: 2px 0.5rem;
   }
 
