@@ -1,10 +1,11 @@
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { onMount, untrack } from "svelte";
 
   import { MENUBAR_HEIGHT } from "#lib/stores/menubar.ts";
   import { i18n } from "#lib/i18n/i18n.svelte.ts";
   import { userPrefs } from "#lib/stores/prefsStore.ts";
   import { viewStore } from "#lib/stores/viewStore.ts";
+  import { storeItemSelect } from "#lib/stores/itemSelect.ts";
 
   import ModalWrapper from "../ModalWrapper.svelte";
 
@@ -67,6 +68,11 @@
      * - An example situation when to disable this would be when used the list is inside a scrollable element.
      */
     continuousUpdate?: boolean;
+    /**
+     * Used to give an identifier for this component's `handleItemSelect` function. The function will be stored inside a Map with the given identifier as its key.
+     * By calling `callItemSelect` imported from `itemListCbStore` and passing the given identifier as its `key` property, the component's `handleItemSelect` function can be called from anywhere you like.
+     */
+    itemSelectMapKey?: string;
   }
 
   let {
@@ -83,6 +89,7 @@
     onMouseLeave,
     onClick,
     continuousUpdate = true,
+    itemSelectMapKey,
   }: Props = $props();
 
   const measured: { left?: number, top?: number, moveTop?: number } = $state({});
@@ -111,6 +118,10 @@
     return overrideDataValues && i >= 0
       ? overrideDataValues[i] ?? selectedItem
       : selectedItem;
+  });
+
+  onMount(() => {
+    if (itemSelectMapKey) return storeItemSelect({ key: itemSelectMapKey, fn: handleItemSelect });
   });
 
   $effect(() => {

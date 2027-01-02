@@ -14,6 +14,7 @@
   import { HoverTitle } from "#lib/classes/hoverTitle.svelte.ts";
   import { resetGutter, updateUserPrefs, userPrefs } from "#lib/stores/prefsStore.ts";
   import { formatMonthYear, toIsoDate, toYearMonth, alertBeforeProceeding, secondsToHourMinutes } from "#lib/utils/helpers.svelte.ts";
+  import { callItemSelect } from "#lib/stores/itemSelect.ts";
 
   import EventForm from "../../components/calendar/EventForm.svelte";
   import TagsList from "../../components/calendar/TagsList.svelte";
@@ -25,6 +26,7 @@
   import DateSelect from "../../components/elements/DateSelect.svelte";
   import ItemSelect from "../../components/elements/ItemSelect.svelte";
   import VerticalView from "../../components/calendar/VerticalView.svelte";
+  import DailyView from "../../components/calendar/DailyView.svelte";
 
   type MatchOptions = {
     e: CalendarEventWithTag;
@@ -41,10 +43,12 @@
     onClick: (event: CalendarEvent, tags: CalendarTag[]) => void;
   };
   type HoverTarget = { element: "filter" | "sort" | "order" | "add" | "tags" | "nav-back" | "nav-forward" | "event-list" | "calendar-now" | "calendar-selected" | string };
-  type ViewType = "calendar" | "horizontal" | "vertical";
-  type SortDataOption = "date" | "title" | "time";
+  type ViewType = (typeof VIEW_TYPES)[number];
+  type SortDataOption = (typeof sortDataTypeOptions)[number];
 
-  const sortDataTypeOptions: SortDataOption[] = ["date", "title", "time"];
+  const sortDataTypeOptions = ["date", "title", "time"] as const;
+  const VIEW_TYPES = ["calendar", "horizontal", "vertical", "daily"] as const;
+  const CALENDAR_SCOPES: readonly CalendarScope[] = ["full", "weekly"];
 
   const eventListControls = [
     {
@@ -149,6 +153,7 @@
     calendar: CalendarGrid,
     horizontal: HorizontalView,
     vertical: VerticalView,
+    daily: DailyView,
   };
   const DAY_HEIGHT = 26;
   const WEEKDAYS_HEIGHT = 24;
@@ -385,6 +390,7 @@
   };
 
   const handleChangeView = (option: ViewType) => {
+    selectedIsodate = null;
     if (currentView === option) return;
     currentView = option;
   };
@@ -496,32 +502,36 @@
 
   <div id="calendar-toolbar" class="primary-toolbar flex row">
     <ItemSelect
+      itemSelectMapKey="calendarViews"
       titleTranslationKey="calendar.views.title"
-      data={["calendar", "horizontal", "vertical"]}
+      data={VIEW_TYPES}
       overrideDataValues={i18n.t["calendar.views"] as string[]}
       icons={["/calendar.svg", "/horizontal-lines.svg", "/vertical-lines.svg"]}
       onItemSelect={(item) => { handleChangeView(item.toLowerCase() as ViewType); }}
     />
     <DateSelect
       onDateSelect={(date) => {
+        selectedIsodate = null;
         navDateValue = date;
         handleDateChange(1, true); // Passing down 1 as a dummy argument. Real value is calculated on-site!
       }}
     />
-    <ItemSelect
-      data={["full", "weekly"]}
-      titleTranslationKey="calendar.scopes.title"
-      onItemSelect={(item) => {
-        calendarScope = item as CalendarScope;
-        if (item === "weekly") {
-          const d = $calendarDays.find((d) => d.isodate === selectedIsodate);
-          if (!d) return;
-          currentWeek = d.week;
-        }
-      }}
-      overrideDataValues={i18n.t["calendar.scopes"] as string[]}
-      overrideWithCustomValue={(i18n.t["calendar.scopes"] as string[])[calendarScope === "full" ? 0 : 1]}
-    />
+    {#if currentView !== "daily"}
+      <ItemSelect
+        itemSelectMapKey="calendarScopes"
+        data={CALENDAR_SCOPES}
+        titleTranslationKey="calendar.scopes.title"
+        onItemSelect={(item) => {
+          calendarScope = item as CalendarScope;
+          if (item === "weekly") {
+            const d = $calendarDays.find((d) => d.isodate === selectedIsodate);
+            if (!d) return;
+            currentWeek = d.week;
+          }
+        }}
+        overrideDataValues={i18n.t["calendar.scopes"] as string[]}
+      />
+    {/if}
     {#if currentView !== "calendar"}
       <ItemSelect
         data={[...Object.keys(eventColors)]}
@@ -705,18 +715,24 @@
             direction={direction}
             parentWidth={CALENDAR_CONTENT_WIDTH}
             todayIsodate={todayIsodate}
+            selectedIsodate={selectedIsodate}
             onSelect={(event) => { editEvent(event); }}
-            isEventFormChanged={isEventFormChanged}
             color={color}
             calendarScope={calendarScope}
             currentWeek={currentWeek}
             sortEvents={sortEvents}
             setWeeklyScope={(week) => {
+              callItemSelect({ key: "calendarScopes", listItem: "weekly", i: 1 });
               calendarScope = "weekly";
               currentWeek = week;
             }}
             onMouseEnter={(e, content) => hover.enter(e, { element: content })}
             onMouseLeave={(e) => hover.leave(e)}
+            selectIsodate={(isodate) => {
+              callItemSelect({ key: "calendarViews", listItem: "daily", i: 3 });
+              selectedIsodate = isodate;
+              currentView = "daily";
+            }}
           />
 
           {#if currentView !== "calendar" && $userPrefs.calendarPrefs.isInvisibleEventsList}

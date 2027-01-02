@@ -20,6 +20,7 @@
     parentWidth: number;
     /** Today's isodate passed from the parent. */
     todayIsodate: string;
+    selectIsodate: (isodate: string) => void;
   }
 
   let {
@@ -29,6 +30,7 @@
     direction,
     parentWidth,
     todayIsodate,
+    selectIsodate,
   }: Props = $props();
 
   const MONTH_TRANSITION_WIDTH = $derived($viewport.width / 2);
@@ -61,7 +63,7 @@
     {#key toYearMonth(calendarDate)}
       <div id="calendar-grid" in:fly={{ x: direction * -MONTH_TRANSITION_WIDTH, duration: 300, easing: cubicInOut }} out:fly={{ x: direction * MONTH_TRANSITION_WIDTH, duration: 300, easing: cubicInOut }}>
         {#each calendarDays as day (day.date)}
-          <div class="flex row" class:disabled-day={!day.enabled}>
+          <div role="none" class="flex row" class:disabled-day={!day.enabled} onclick={() => selectIsodate(day.isodate)}>
             <p class:today={day.isodate === todayIsodate}>
               {day.number}
             </p>

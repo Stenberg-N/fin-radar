@@ -266,7 +266,7 @@ export const fi: Translation = {
   "calendar.tags.none": "Et ole vielä luonut kalenteritunnisteita",
   "calendar.day.has-events": "Sinulla on tapahtumia tässä päivässä",
   "calendar.views.title": "Näkymät",
-  "calendar.views": ["Kalenteri", "Vaaka", "Pysty"],
+  "calendar.views": ["Kalenteri", "Vaaka", "Pysty", "Päivä"],
   "calendar.current-day": "Tänään",
   "calendar.selected-day": ["Tapahtuman päivämäärä", "Uuden tapahtuman päivämäärä"],
   "calendar.event-colors.title": "Tapahtumien väri",

@@ -267,7 +267,7 @@ export const en: Translation = {
   "calendar.tags.none": "No tags created yet",
   "calendar.day.has-events": "You have events on this day",
   "calendar.views.title": "Views",
-  "calendar.views": ["Calendar", "Horizontal", "Vertical"],
+  "calendar.views": ["Calendar", "Horizontal", "Vertical", "Daily"],
   "calendar.current-day": "Today",
   "calendar.selected-day": ["Edited event's date", "New event's date"],
   "calendar.event-colors.title": "Event colors",

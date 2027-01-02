@@ -5,7 +5,6 @@
   import type { CalendarEventWithTag } from "#lib/types.ts";
   import { userPrefs } from "#lib/stores/prefsStore.ts";
   import { HoverTitle } from "#lib/classes/hoverTitle.svelte.ts";
-  import { alertBeforeProceeding } from "#lib/utils/helpers.svelte.ts";
   import { handleHorizontalScroll } from "#lib/actions/actions.svelte.ts";
 
   import ModalWrapper from "../ModalWrapper.svelte";
@@ -14,7 +13,6 @@
     /** The parent container's client width. */
     parentWidth: number;
     calendarEvents: CalendarEventWithTag[];
-    isEventFormChanged: boolean;
     color: {
       bg: string;
       outline: string;
@@ -28,7 +26,6 @@
   let {
     parentWidth,
     calendarEvents: rawEvents,
-    isEventFormChanged,
     color,
     onSelect,
   }: Props = $props();
@@ -114,10 +111,10 @@
           style:--outline={color.outline}
           style:--hovered={color.hovered}
           style:--text={color.text}
-          onclick={() => alertBeforeProceeding(isEventFormChanged, () => onSelect({ event: ce.event, tags: ce.tags }))}
+          onclick={() => onSelect({ event: ce.event, tags: ce.tags })}
           onkeydown={(e) => {
             switch (e.key) {
-              case 'Enter': alertBeforeProceeding(isEventFormChanged, () => onSelect({ event: ce.event, tags: ce.tags })); break;
+              case 'Enter': onSelect({ event: ce.event, tags: ce.tags }); break;
             }
           }}
           in:slide={{ axis: "x", duration: 500, easing: cubicInOut }}
